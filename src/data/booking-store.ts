@@ -1,0 +1,136 @@
+/**
+ * Sample booking data held in server memory. It resets on restart. A database
+ * replaces this file; it then also needs a constraint against double booking.
+ */
+import { defaultRates, type Rates } from "@/data/rates";
+import { seedStaff, type StaffAccount } from "@/data/staff";
+
+/** What a price is worked out from. */
+export type Pricing = { rates: Rates; holidays: string[] };
+
+/** Time an admin removes from sale. */
+export type Block = {
+  id: string;
+  /** Floor space taken, as in a unit's resources. */
+  resources: string[];
+  /** What the admin chose, for showing in lists. */
+  label: string;
+  date: string;
+  /** Minutes after midnight in Dhaka. */
+  from: number;
+  to: number;
+  reason: string;
+};
+
+export type Venue = Pricing & {
+  /** Units taken out of use until reopened. */
+  closedUnits: Set<string>;
+  blocks: Block[];
+};
+
+export type Cancellation = {
+  at: number;
+  /** Staff id. */
+  by: string;
+  reason: string;
+  /** Whole BDT recorded as given back. */
+  refund: number;
+};
+
+export type Customer = { name: string; phone: string };
+
+export type SlotRef = {
+  unitId: string;
+  date: string;
+  /** Minutes after midnight in Dhaka. */
+  start: number;
+};
+
+export type Extras = {
+  rackets: number;
+  /** Ids from the add-on list of the sport. */
+  addOns: string[];
+  promo?: string;
+};
+
+export type Hold = SlotRef &
+  Extras & {
+    id: string;
+    visitorId: string;
+    expiresAt: number;
+    /** Reference of the booking this hold would move. */
+    rescheduleOf?: string;
+  };
+
+export type Booking = SlotRef &
+  Extras & {
+    reference: string;
+    holdId: string;
+    visitorId: string;
+    /** What has been paid. A move to a cheaper time does not lower it. */
+    total: number;
+    customer: Customer;
+    /** Customers may move a booking once. */
+    rescheduled?: boolean;
+    /** Staff member who took cash for it. Absent for online bookings. */
+    takenBy?: string;
+    /** Prices when it was paid, so a receipt does not change later. */
+    pricing: Pricing;
+    cancelled?: Cancellation;
+  };
+
+export type SignInCode = Customer & {
+  code: string;
+  expiresAt: number;
+  triesLeft: number;
+};
+
+export type BookingStore = {
+  holds: Map<string, Hold>;
+  bookings: Map<string, Booking>;
+  codes: Map<string, SignInCode>;
+  /** Signed-in visitors. */
+  customers: Map<string, Customer>;
+  staffSessions: Map<string, { staffId: string; expiresAt: number }>;
+  /** Wrong staff passcodes, counted to slow guessing. */
+  staffLock: { failures: number; since: number };
+  venue: Venue;
+  staff: StaffAccount[];
+  /** Invented occupancy so the prototype does not look empty. */
+  sampleTaken: (resource: string, date: string, start: number) => boolean;
+};
+
+/** About one slot in four, the same on every request. */
+function sampleTaken(resource: string, date: string, start: number) {
+  let hash = 0;
+  for (const letter of `${resource}|${date}|${start}`) {
+    hash = (hash * 31 + letter.charCodeAt(0)) >>> 0;
+  }
+  return hash % 4 === 0;
+}
+
+export function createStore(
+  taken: BookingStore["sampleTaken"] = sampleTaken,
+): BookingStore {
+  return {
+    holds: new Map(),
+    bookings: new Map(),
+    codes: new Map(),
+    customers: new Map(),
+    staffSessions: new Map(),
+    staffLock: { failures: 0, since: 0 },
+    venue: {
+      rates: structuredClone(defaultRates),
+      holidays: [],
+      closedUnits: new Set(),
+      blocks: [],
+    },
+    staff: structuredClone(seedStaff),
+    sampleTaken: taken,
+  };
+}
+
+// Pages and actions are bundled apart, so they share the store through global.
+const shared = globalThis as typeof globalThis & { abgStore?: BookingStore };
+
+export const bookingStore = (shared.abgStore ??= createStore());

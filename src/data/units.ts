@@ -1,0 +1,83 @@
+/** Every court, half court and field that can be booked online. */
+import type { RateKey } from "@/data/rates";
+
+export const bookableSports = [
+  { id: "futsal", name: "Futsal", slotMinutes: 90 },
+  { id: "football", name: "Football", slotMinutes: 150 },
+  { id: "padel", name: "Padel", slotMinutes: 90 },
+  { id: "badminton", name: "Badminton", slotMinutes: 60 },
+  { id: "basketball", name: "Basketball", slotMinutes: 60 },
+  { id: "squash", name: "Squash", slotMinutes: 60 },
+] as const;
+
+export type BookableSportId = (typeof bookableSports)[number]["id"];
+
+export type Unit = {
+  id: string;
+  sport: BookableSportId;
+  name: string;
+  /** Padel courts are chosen by indoor or outdoor. */
+  area?: "indoor" | "outdoor";
+  rate: RateKey;
+  /** Floor space used. Units that share any cannot be booked together. */
+  resources: string[];
+};
+
+function numbered(
+  count: number,
+  sport: BookableSportId,
+  rate: RateKey,
+  label: string,
+  prefix: string = sport,
+  area?: Unit["area"],
+): Unit[] {
+  return Array.from({ length: count }, (_, index) => {
+    const id = `${prefix}-${index + 1}`;
+    return {
+      id,
+      sport,
+      rate,
+      area,
+      name: `${label} ${index + 1}`,
+      resources: [id],
+    };
+  });
+}
+
+export const units: Unit[] = [
+  ...numbered(4, "futsal", "futsal", "Main zone field", "futsal-main"),
+  ...numbered(2, "futsal", "futsal", "South Zone field", "futsal-south"),
+  ...numbered(2, "football", "footballDay", "South Zone field"),
+  ...numbered(12, "padel", "padelIndoor", "Indoor court", "padel-in", "indoor"),
+  ...numbered(
+    16,
+    "padel",
+    "padelOutdoor",
+    "Outdoor court",
+    "padel-out",
+    "outdoor",
+  ),
+  ...numbered(12, "badminton", "badminton", "Court"),
+  {
+    id: "basketball-full",
+    sport: "basketball",
+    name: "Full court",
+    rate: "basketballFull",
+    resources: ["basketball-a", "basketball-b"],
+  },
+  {
+    id: "basketball-half-a",
+    sport: "basketball",
+    name: "Half court A",
+    rate: "basketballHalf",
+    resources: ["basketball-a"],
+  },
+  {
+    id: "basketball-half-b",
+    sport: "basketball",
+    name: "Half court B",
+    rate: "basketballHalf",
+    resources: ["basketball-b"],
+  },
+  ...numbered(3, "squash", "squash", "Court"),
+];

@@ -1,0 +1,101 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+
+import { PageHero } from "@/components/shared/page-hero";
+import { Button } from "@/components/ui/button";
+import { bookingStore } from "@/data/booking-store";
+import { BookingSummary } from "@/features/booking/booking-summary";
+import { readVisitorId } from "@/features/booking/visitor";
+import { formatBdt } from "@/lib/format";
+
+export const metadata: Metadata = {
+  title: "Booking confirmed",
+  robots: { index: false },
+};
+
+async function Receipt({ params }: { params: Promise<{ reference: string }> }) {
+  const { reference } = await params;
+  const visitorId = await readVisitorId();
+  const booking = bookingStore.bookings.get(reference);
+
+  // A reference alone is not enough: it takes the same device or number.
+  const phone = bookingStore.customers.get(visitorId)?.phone;
+  const own =
+    booking?.visitorId === visitorId || booking?.customer.phone === phone;
+  if (!booking || !own) {
+    return (
+      <div className="rounded-xl border bg-card p-6">
+        <h2 className="text-xl font-bold">No booking to show</h2>
+        <p className="mt-2 text-muted-foreground">
+          Sign in under My bookings. Demo bookings are lost when it restarts.
+        </p>
+        <Button asChild className="mt-4">
+          <Link href="/book">Back to booking</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border bg-card p-6">
+      <p className="text-sm text-muted-foreground">Booking reference</p>
+      <p className="font-heading text-4xl font-extrabold tracking-wide">
+        {booking.reference}
+      </p>
+      <p className="mt-4 rounded-lg border border-dashed p-3 text-sm">
+        This is a demo. No money was taken and no court is reserved at the
+        venue.
+      </p>
+      {booking.cancelled && (
+        <p className="mt-4 font-semibold text-destructive">
+          This booking was cancelled.
+          {booking.cancelled.refund > 0 &&
+            ` Refund recorded: ${formatBdt(booking.cancelled.refund)}.`}
+        </p>
+      )}
+      {booking.rescheduled && (
+        <p className="mt-4 font-semibold">Your booking has moved.</p>
+      )}
+      <div className="mt-6">
+        <BookingSummary
+          pricing={booking.pricing}
+          slot={booking}
+          paid={booking.total}
+        />
+      </div>
+      <p className="mt-4 text-sm text-muted-foreground">
+        Booked for {booking.customer.name}, mobile ending{" "}
+        {booking.customer.phone.slice(-3)}.
+      </p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button asChild>
+          <Link href="/bookings">My bookings</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/book">Book another slot</Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export default function Page({
+  params,
+}: PageProps<"/book/confirmed/[reference]">) {
+  return (
+    <>
+      <PageHero
+        compact
+        eyebrow="Online booking, demo"
+        title="Booking confirmed"
+        summary="Keep your reference."
+      />
+      <div className="mx-auto w-full max-w-xl px-4 py-10">
+        <Suspense fallback={<p role="status">Loading your booking…</p>}>
+          <Receipt params={params} />
+        </Suspense>
+      </div>
+    </>
+  );
+}

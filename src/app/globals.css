@@ -1,0 +1,330 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * ABG Sports City design tokens. See docs/DESIGN_SYSTEM.md.
+ * Every color is defined here for both themes. tests/unit/contrast.test.ts
+ * reads this file, so keep values as 6-digit hex.
+ */
+:root {
+  --background: #f6f8fa;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #c8a24a;
+  --primary-hover: #b08b36;
+  --primary-foreground: #0b131e;
+  --secondary: #eef2f6;
+  --secondary-foreground: #0f172a;
+  --muted: #eef2f6;
+  --muted-foreground: #475569;
+  --disabled-foreground: #94a3b8;
+  --accent: #fbf7ee;
+  --accent-foreground: #0f172a;
+  --success: #0b7a52;
+  --success-hover: #085e3f;
+  --success-foreground: #ffffff;
+  --destructive: #be123c;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #7c8ba1;
+  --ring: #183761;
+
+  /* Always-dark brand surfaces (hero, staff sidebar). --brand is the logo navy. */
+  --brand: #183761;
+  --brand-surface: #213f6b;
+  --brand-foreground: #f6f8fa;
+  --brand-muted-foreground: #b8c6db;
+  --brand-accent: #c8a24a;
+
+  /*
+   * Public website palette: deep indigo, white and electric blue.
+   * The same in both themes, like the brand surfaces.
+   */
+  --stage: #141b49;
+  --stage-deep: #090d1f;
+  --stage-foreground: #ffffff;
+  --stage-muted-foreground: #c3c9e6;
+  --electric: #1167d8;
+  --electric-hover: #0d54b3;
+  --electric-foreground: #ffffff;
+  --electric-bright: #74b4ff;
+
+  --sport-futsal: #15803d;
+  --sport-futsal-bg: #dcfce7;
+  --sport-football: #4d7c0f;
+  --sport-football-bg: #ecfccb;
+  --sport-padel: #0369a1;
+  --sport-padel-bg: #e0f2fe;
+  --sport-basketball: #c2410c;
+  --sport-basketball-bg: #ffedd5;
+  --sport-badminton: #0f766e;
+  --sport-badminton-bg: #ccfbf1;
+  --sport-squash: #6d28d9;
+  --sport-squash-bg: #ede9fe;
+  --sport-swimming: #0e7490;
+  --sport-swimming-bg: #cffafe;
+
+  --status-paid: #0b7a52;
+  --status-paid-bg: #ecfdf5;
+  --status-pending: #b45309;
+  --status-pending-bg: #fffbeb;
+  --status-cancelled: #be123c;
+  --status-cancelled-bg: #fff1f2;
+  --status-reserved: #4338ca;
+  --status-reserved-bg: #eef2ff;
+
+  --radius: 0.625rem;
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  --background: #0b131e;
+  --foreground: #f1f5f9;
+  --card: #131f2e;
+  --card-foreground: #f1f5f9;
+  --popover: #131f2e;
+  --popover-foreground: #f1f5f9;
+  --primary: #c8a24a;
+  --primary-hover: #d6b460;
+  --primary-foreground: #0b131e;
+  --secondary: #1b2a3d;
+  --secondary-foreground: #f1f5f9;
+  --muted: #1b2a3d;
+  --muted-foreground: #a9b6c8;
+  --disabled-foreground: #64748b;
+  --accent: #2a2618;
+  --accent-foreground: #f1f5f9;
+  --success: #34d399;
+  --success-hover: #6ee7b7;
+  --success-foreground: #052e1f;
+  --destructive: #fb7185;
+  --destructive-foreground: #3f0712;
+  --border: #26364b;
+  --input: #6b7f9c;
+  --ring: #c8a24a;
+
+  --brand: #070d15;
+  --brand-surface: #131f2e;
+
+  --sport-futsal: #86efac;
+  --sport-futsal-bg: #0f2e1c;
+  --sport-football: #bef264;
+  --sport-football-bg: #223008;
+  --sport-padel: #7dd3fc;
+  --sport-padel-bg: #0b2a3f;
+  --sport-basketball: #fdba74;
+  --sport-basketball-bg: #3a1d0c;
+  --sport-badminton: #5eead4;
+  --sport-badminton-bg: #0a2e2b;
+  --sport-squash: #c4b5fd;
+  --sport-squash-bg: #251b45;
+  --sport-swimming: #67e8f9;
+  --sport-swimming-bg: #082f3a;
+
+  --status-paid: #6ee7b7;
+  --status-paid-bg: #0b2e22;
+  --status-pending: #fcd34d;
+  --status-pending-bg: #35260a;
+  --status-cancelled: #fda4af;
+  --status-cancelled-bg: #3b0f1a;
+  --status-reserved: #a5b4fc;
+  --status-reserved-bg: #1e1f4a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-disabled-foreground: var(--disabled-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-hover: var(--success-hover);
+  --color-success-foreground: var(--success-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-surface: var(--brand-surface);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-muted-foreground: var(--brand-muted-foreground);
+  --color-brand-accent: var(--brand-accent);
+
+  --color-stage: var(--stage);
+  --color-stage-deep: var(--stage-deep);
+  --color-stage-foreground: var(--stage-foreground);
+  --color-stage-muted-foreground: var(--stage-muted-foreground);
+  --color-electric: var(--electric);
+  --color-electric-hover: var(--electric-hover);
+  --color-electric-foreground: var(--electric-foreground);
+  --color-electric-bright: var(--electric-bright);
+
+  --color-sport-futsal: var(--sport-futsal);
+  --color-sport-futsal-bg: var(--sport-futsal-bg);
+  --color-sport-football: var(--sport-football);
+  --color-sport-football-bg: var(--sport-football-bg);
+  --color-sport-padel: var(--sport-padel);
+  --color-sport-padel-bg: var(--sport-padel-bg);
+  --color-sport-basketball: var(--sport-basketball);
+  --color-sport-basketball-bg: var(--sport-basketball-bg);
+  --color-sport-badminton: var(--sport-badminton);
+  --color-sport-badminton-bg: var(--sport-badminton-bg);
+  --color-sport-squash: var(--sport-squash);
+  --color-sport-squash-bg: var(--sport-squash-bg);
+  --color-sport-swimming: var(--sport-swimming);
+  --color-sport-swimming-bg: var(--sport-swimming-bg);
+
+  --color-status-paid: var(--status-paid);
+  --color-status-paid-bg: var(--status-paid-bg);
+  --color-status-pending: var(--status-pending);
+  --color-status-pending-bg: var(--status-pending-bg);
+  --color-status-cancelled: var(--status-cancelled);
+  --color-status-cancelled-bg: var(--status-cancelled-bg);
+  --color-status-reserved: var(--status-reserved);
+  --color-status-reserved-bg: var(--status-reserved-bg);
+
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-jakarta);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-heading tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  /* Focus rings stay visible on the always-dark areas. */
+  .on-stage {
+    --ring: var(--electric-bright);
+  }
+
+  /* Header glass: a refracting layer under a tinted, blurred layer. */
+  .liquid-refract {
+    backdrop-filter: url(#liquid-glass);
+  }
+
+  .liquid-glass {
+    background-color: color-mix(in srgb, var(--stage) 72%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid
+      color-mix(in srgb, var(--stage-foreground) 18%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--stage-foreground) 35%, transparent),
+      inset 0 -8px 18px
+        color-mix(in srgb, var(--electric-bright) 14%, transparent),
+      0 10px 30px color-mix(in srgb, var(--stage-deep) 35%, transparent);
+  }
+
+  /* A highlight that follows the pointer, set by --glass-x. */
+  .liquid-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      14rem 5rem at var(--glass-x, 20%) 0%,
+      color-mix(in srgb, var(--stage-foreground) 22%, transparent),
+      transparent 70%
+    );
+  }
+
+  .ticker-track {
+    animation: ticker 36s linear infinite;
+  }
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    translate: 0 4rem;
+  }
+}
+
+@keyframes reveal-wipe {
+  from {
+    clip-path: inset(14% 14% 14% 14% round var(--radius));
+    scale: 1.06;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round var(--radius));
+  }
+}
+
+/* Scroll-linked section transitions. Browsers without support show the end state. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-up,
+    .reveal-wipe {
+      animation-name: reveal-up;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+
+    .reveal-wipe {
+      animation-name: reveal-wipe;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
