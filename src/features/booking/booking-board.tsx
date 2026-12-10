@@ -42,6 +42,9 @@ export type BoardQuery = Partial<
   Record<"sport" | "date" | "time" | "court", string | string[]>
 >;
 
+const single = (value?: string | string[]) =>
+  Array.isArray(value) ? value[0] : value;
+
 const times = [
   { id: "all", label: "All day" },
   { id: "day", label: "Before 5 PM" },
@@ -107,14 +110,13 @@ export async function BookingBoard({
     dates.find((item) => item === moving?.date) ??
     dates[0];
   const time = times.find((item) => item.id === query.time)?.id ?? "all";
+  // No court choice means every court of the sport.
+  const wanted = single(query.court) ?? held?.area;
   const court: Unit["area"] | undefined =
     sport.id === "padel"
-      ? (query.court ?? held?.area) === "outdoor"
-        ? "outdoor"
-        : "indoor"
+      ? (["indoor", "outdoor"] as const).find((a) => a === wanted)
       : sport.id === "cricket"
-        ? (cricketAreas.find((a) => a.id === (query.court ?? held?.area))?.id ??
-          "indoor")
+        ? cricketAreas.find((a) => a.id === wanted)?.id
         : undefined;
 
   const href = (change: Record<string, string>) => {
@@ -131,7 +133,7 @@ export async function BookingBoard({
     ...offer,
     slots: offer.slots.filter(
       (slot) =>
-        court === "field" ||
+        offer.slotMinutes >= 900 ||
         time === "all" ||
         (time === "evening") === slot.start >= PEAK_FROM,
     ),
@@ -156,9 +158,11 @@ export async function BookingBoard({
           moving
             ? `Now ${held!.name}, ${formatDay(moving.date)} at ${formatTime(moving.start)}. Choose a new ${sport.name.toLowerCase()} time.`
             : open.length > 0
-              ? `${open.length} open slots on ${formatDay(date)}, from ${formatBdt(
-                  Math.min(...open.map((slot) => slot.price)),
-                )}.`
+              ? sport.id === "swimming"
+                ? `${open.length} open slots on ${formatDay(date)}. Choose a time, then add who is swimming.`
+                : `${open.length} open slots on ${formatDay(date)}, from ${formatBdt(
+                    Math.min(...open.map((slot) => slot.price)),
+                  )}.`
               : `No open slots on ${formatDay(date)} for this choice.`
         }
         image={page.image}
@@ -219,26 +223,32 @@ export async function BookingBoard({
                     {formatDay(date)}
                   </span>
                 </p>
-                {sport.id === "padel" && court && (
+                {sport.id === "padel" && (
                   <SlidingLinks
                     {...segmented}
                     label="Court type"
-                    items={(["indoor", "outdoor"] as const).map((item) => ({
-                      href: href({ court: item }),
-                      label: item === "indoor" ? "Indoor" : "Outdoor",
-                      current: item === court,
+                    items={[
+                      { id: "all", label: "All" },
+                      { id: "indoor", label: "Indoor" },
+                      { id: "outdoor", label: "Outdoor" },
+                    ].map((item) => ({
+                      href: href({ court: item.id }),
+                      label: item.label,
+                      current: item.id === (court ?? "all"),
                     }))}
                   />
                 )}
-                {sport.id === "cricket" && court && (
+                {sport.id === "cricket" && (
                   <SlidingLinks
                     {...segmented}
                     label="Cricket area"
-                    items={cricketAreas.map((item) => ({
-                      href: href({ court: item.id }),
-                      label: item.label,
-                      current: item.id === court,
-                    }))}
+                    items={[{ id: "all", label: "All" }, ...cricketAreas].map(
+                      (item) => ({
+                        href: href({ court: item.id }),
+                        label: item.label,
+                        current: item.id === (court ?? "all"),
+                      }),
+                    )}
                   />
                 )}
                 {court !== "field" && (
@@ -296,6 +306,7 @@ export async function BookingBoard({
                 reference: moving.reference,
                 paid: moving.total,
                 rackets: moving.rackets,
+                swimmers: moving.swimmers,
                 addOns: moving.addOns,
                 promo: moving.promo
                   ? {
@@ -309,6 +320,7 @@ export async function BookingBoard({
             date={date}
             offers={offers}
             racketRate={bookingStore.venue.rates.racket}
+            rates={bookingStore.venue.rates}
           />
         ) : (
           <p className="rounded-xl border bg-card p-6">

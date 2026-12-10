@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Swimming: slots show no price; after choosing a slot the customer sets kids, adults and family-pass quantities (500 / 800 / 2,000 BDT). Pool slots can now be shared by many bookings. Admin rates cover the kid and family prices.
+
 - Project foundation: Next.js app, ABG design tokens, light and dark themes, app shell, quality checks, AI instructions and documentation.
 - Added the ABG Sports City logo (light and dark), logo navy brand color and browser icon. Removed the demo banner.
 - Homepage: full-screen video hero with scrolling sport names, liquid glass header, sport showcase, venue figures, swimming and lessons, and visit sections. Added the `motion` package.

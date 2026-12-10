@@ -13,6 +13,7 @@ import type {
   Hold,
   Pricing,
   SlotRef,
+  Swimmers,
   Venue,
 } from "@/data/booking-store";
 import { promos } from "@/data/promos";
@@ -26,6 +27,8 @@ import {
   racketPrice,
   rescheduleBlock,
   slotPrice,
+  swimmerPrice,
+  swimmersOf,
   unitSlotMinutes,
   unitSlotStarts,
 } from "@/features/booking/rules";
@@ -79,6 +82,9 @@ export function isTaken(
   moving?: string,
 ) {
   const unit = findUnit(slot.unitId)!;
+  // A pool takes many swimmers at once, so only the admin can close a slot.
+  if (unit.sport === "swimming")
+    return Boolean(offSale(store.venue, slot, unit));
   return (
     Boolean(offSale(store.venue, slot, unit)) ||
     unit.resources.some((r) => store.sampleTaken(r, slot.date, slot.start)) ||
@@ -199,6 +205,7 @@ export function createHold(
   store: BookingStore,
   request: SlotRef & {
     rackets: number;
+    swimmers?: Swimmers;
     addOns?: string[];
     promo?: string;
     rescheduleOf?: string;
@@ -230,6 +237,13 @@ export function createHold(
   if (!Number.isInteger(rackets) || rackets < 0 || rackets > MAX_RACKETS) {
     return fail(`Choose up to ${MAX_RACKETS} rackets.`);
   }
+  let swimmers: Swimmers | undefined;
+  if (unit.sport === "swimming") {
+    swimmers = moving ? swimmersOf(moving) : request.swimmers;
+    if (!swimmers || swimmers.kids + swimmers.adults + swimmers.families < 1) {
+      return fail("Choose at least one swimmer.");
+    }
+  }
   const addOns = moving?.addOns ?? [...new Set(request.addOns)];
   if (chosenAddOns(unit.sport, addOns, unit.area).length !== addOns.length) {
     return fail("That add-on is not offered for this sport.");
@@ -257,6 +271,7 @@ export function createHold(
     date: request.date,
     start: request.start,
     rackets,
+    swimmers,
     addOns,
     promo,
     expiresAt: now.getTime() + HOLD_MINUTES * 60_000,
@@ -281,7 +296,10 @@ export function getHold(
 
 export function quote(pricing: Pricing, slot: SlotRef & Extras) {
   const unit = findUnit(slot.unitId)!;
-  const court = slotPrice(unit, slot.date, slot.start, pricing);
+  const court =
+    unit.sport === "swimming"
+      ? swimmerPrice(swimmersOf(slot), pricing.rates)
+      : slotPrice(unit, slot.date, slot.start, pricing);
   const rackets = racketPrice(unit, slot.rackets, pricing);
   const addOns = chosenAddOns(unit.sport, slot.addOns, unit.area);
   const gear = addOns.reduce((sum, item) => sum + item.price, 0);
@@ -365,6 +383,7 @@ export function confirmHold(
     date: hold.date,
     start: hold.start,
     rackets: hold.rackets,
+    swimmers: hold.swimmers,
     addOns: hold.addOns,
     promo: hold.promo,
     total,

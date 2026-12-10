@@ -20,6 +20,7 @@ import {
   MAX_RACKETS,
   slotPrice,
   startsAt,
+  swimmersOf,
   unitSlotMinutes,
   unitSlotStarts,
 } from "@/features/booking/rules";
@@ -199,6 +200,7 @@ export function describeBooking(store: BookingStore, booking: Booking) {
     date: booking.date,
     start: booking.start,
     rackets: booking.rackets,
+    swimmers: unit.sport === "swimming" ? swimmersOf(booking) : undefined,
     addOns: chosenAddOns(unit.sport, booking.addOns, unit.area).map(
       (item) => item.name,
     ),

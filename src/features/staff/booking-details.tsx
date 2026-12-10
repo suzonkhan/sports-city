@@ -12,6 +12,21 @@ export function BookingDetails({ booking }: { booking: BookingView }) {
       "When",
       `${formatDay(booking.date)}, ${formatSlot(booking.sportId, booking.start)}`,
     ],
+    ...(booking.swimmers
+      ? [
+          [
+            "Swimmers",
+            [
+              booking.swimmers.kids && `${booking.swimmers.kids} kids`,
+              booking.swimmers.adults && `${booking.swimmers.adults} adults`,
+              booking.swimmers.families &&
+                `${booking.swimmers.families} family`,
+            ]
+              .filter(Boolean)
+              .join(", "),
+          ],
+        ]
+      : []),
     ...(booking.rackets ? [["Rackets", String(booking.rackets)]] : []),
     ...(booking.addOns.length ? [["Gear", booking.addOns.join(", ")]] : []),
     ["Paid", formatBdt(booking.total)],

@@ -1,12 +1,28 @@
-import type { Extras, Pricing, SlotRef } from "@/data/booking-store";
+import type { Extras, Pricing, SlotRef, Swimmers } from "@/data/booking-store";
 import { bookableSports } from "@/data/units";
 import {
   formatDay,
   formatSlot,
+  swimmersOf,
   unitSlotMinutes,
 } from "@/features/booking/rules";
 import { quote } from "@/features/booking/service";
 import { formatBdt } from "@/lib/format";
+
+function passRows(swimmers: Swimmers, { rates }: Pricing): [string, string][] {
+  return (
+    [
+      ["Kids", swimmers.kids, rates.swimmingKid],
+      ["Adults", swimmers.adults, rates.swimming],
+      ["Family pass", swimmers.families, rates.swimmingFamily],
+    ] as const
+  )
+    .filter(([, qty]) => qty > 0)
+    .map(([label, qty, price]) => [
+      `${label} × ${qty}`,
+      formatBdt(qty * price),
+    ]);
+}
 
 /** What is being paid for, priced on the server. */
 export function BookingSummary({
@@ -33,7 +49,9 @@ export function BookingSummary({
     ["Court", unit.name],
     ["Day", formatDay(slot.date)],
     ["Time", formatSlot(unit.sport, slot.start, unitSlotMinutes(unit))],
-    ["Court hire", formatBdt(court)],
+    ...(unit.sport === "swimming"
+      ? passRows(swimmersOf(slot), pricing)
+      : [["Court hire", formatBdt(court)]]),
     ...(rackets ? [[`Rackets × ${slot.rackets}`, formatBdt(rackets)]] : []),
     ...addOns.map((item) => [item.name, formatBdt(item.price)]),
     ...(discount ? [[`Promo ${slot.promo}`, `− ${formatBdt(discount)}`]] : []),

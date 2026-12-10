@@ -30,7 +30,7 @@ Competitor notes and ideas awaiting a choice are in `REFERENCE_ISD.md`.
 - Add-on items and prices, and the `ARENA10` promo code and its terms.
 - Badminton court count (12, handwritten).
 - Squash building name (typed "Zulcan", handwritten note differs).
-- Swimming 1 h online booking pass rate (BDT 800); Cricket has 7 indoor nets (3,500/hr + 4,500/hr bowling machine), 10 outdoor nets (3,000/hr), 3 concrete nets (2,000/hr), and 1 field (70,000/day). Boxing remains enquiry-only with courts and prices unknown.
+- Swimming 1 h online booking is per person (kid 500, adult 800, family pass 2,000; no capacity limit yet); Cricket has 7 indoor nets (3,500/hr + 4,500/hr bowling machine), 10 outdoor nets (3,000/hr), 3 concrete nets (2,000/hr), and 1 field (70,000/day). Boxing remains enquiry-only with courts and prices unknown.
 - Single padel court price.
 - Football and basketball prices are marked proposed.
 - Floodlit price start time; weekend days.

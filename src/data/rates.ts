@@ -15,7 +15,10 @@ export type Rates = {
   padelOutdoor: number;
   badminton: number;
   squash: number;
+  /** Adult pass; kid and family passes are priced beside it. */
   swimming: number;
+  swimmingKid: number;
+  swimmingFamily: number;
   cricketIndoor: number;
   cricketOutdoor: number;
   cricketConcrete: number;
@@ -35,6 +38,8 @@ export const defaultRates: Rates = {
   badminton: 2000,
   squash: 2000,
   swimming: 800,
+  swimmingKid: 500,
+  swimmingFamily: 2000,
   cricketIndoor: 3500,
   cricketOutdoor: 3000,
   cricketConcrete: 2000,
@@ -50,7 +55,10 @@ export const defaultRates: Rates = {
   racket: 250,
 };
 
-export type RateKey = Exclude<keyof Rates, "racket">;
+export type RateKey = Exclude<
+  keyof Rates,
+  "racket" | "swimmingKid" | "swimmingFamily"
+>;
 
 type Band = "weekday" | "weekend";
 type Time = "offPeak" | "peak";

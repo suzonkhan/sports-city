@@ -62,6 +62,8 @@ export const rates = z.object({
   badminton: price,
   squash: price,
   swimming: price,
+  swimmingKid: price,
+  swimmingFamily: price,
   cricketIndoor: price,
   cricketOutdoor: price,
   cricketConcrete: price,

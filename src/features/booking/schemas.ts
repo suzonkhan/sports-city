@@ -2,7 +2,11 @@
 import { z } from "zod";
 
 import { bookableSports } from "@/data/units";
-import { MAX_RACKETS } from "@/features/booking/rules";
+import {
+  MAX_FAMILIES,
+  MAX_RACKETS,
+  MAX_SWIMMERS,
+} from "@/features/booking/rules";
 
 const bdPhone = z
   .string()
@@ -27,11 +31,18 @@ export const codeSchema = z.object({
 
 export const referenceSchema = z.string().regex(/^ABG-[A-Z2-9]{6}$/);
 
+export const swimmersSchema = z.object({
+  kids: z.int().min(0).max(MAX_SWIMMERS),
+  adults: z.int().min(0).max(MAX_SWIMMERS),
+  families: z.int().min(0).max(MAX_FAMILIES),
+});
+
 export const slotSchema = z.object({
   unitId: z.string().max(40),
   date: z.iso.date(),
   start: z.int().min(0).max(1439),
   rackets: z.int().min(0).max(MAX_RACKETS),
+  swimmers: swimmersSchema.optional(),
   addOns: z.array(z.string().max(40)).max(10).optional(),
   promo: z.string().max(20).optional(),
   rescheduleOf: referenceSchema.optional(),

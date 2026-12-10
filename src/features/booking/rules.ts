@@ -3,7 +3,8 @@
  * dates and times are Asia/Dhaka.
  */
 import { addOns } from "@/data/add-ons";
-import type { Pricing } from "@/data/booking-store";
+import type { Pricing, Swimmers } from "@/data/booking-store";
+import type { Rates } from "@/data/rates";
 import { bookableSports, type BookableSportId, type Unit } from "@/data/units";
 
 /** Minutes after midnight. */
@@ -104,6 +105,28 @@ export function slotPrice(
   if (typeof rate === "number") return rate;
   const band = rate[isWeekend(date, holidays) ? "weekend" : "weekday"];
   return band[start >= PEAK_FROM ? "peak" : "offPeak"];
+}
+
+/** Most passes of one kind in a single booking. */
+export const MAX_SWIMMERS = 10;
+export const MAX_FAMILIES = 5;
+
+export const defaultSwimmers: Swimmers = { kids: 0, adults: 1, families: 0 };
+
+/** A pool booking made before passes existed counts as one adult. */
+export const swimmersOf = (extras: { swimmers?: Swimmers }) =>
+  extras.swimmers ?? defaultSwimmers;
+
+/** Pool passes: kids and adults per person, families per pass. Whole BDT. */
+export function swimmerPrice(
+  swimmers: Swimmers,
+  rates: Pick<Rates, "swimming" | "swimmingKid" | "swimmingFamily">,
+) {
+  return (
+    swimmers.kids * rates.swimmingKid +
+    swimmers.adults * rates.swimming +
+    swimmers.families * rates.swimmingFamily
+  );
 }
 
 export function racketPrice(unit: Unit, rackets: number, { rates }: Pricing) {

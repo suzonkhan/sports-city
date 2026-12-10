@@ -77,8 +77,13 @@ export type SlotRef = {
   start: number;
 };
 
+/** Pool passes bought for one swimming slot. */
+export type Swimmers = { kids: number; adults: number; families: number };
+
 export type Extras = {
   rackets: number;
+  /** Swimming only. A booking made before passes existed counts as 1 adult. */
+  swimmers?: Swimmers;
   /** Ids from the add-on list of the sport. */
   addOns: string[];
   promo?: string;

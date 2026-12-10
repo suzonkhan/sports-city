@@ -5,17 +5,23 @@ import { useState, useTransition } from "react";
 
 import { RollingNumber } from "@/components/motion/rolling-number";
 import { Button } from "@/components/ui/button";
+import type { Rates } from "@/data/rates";
+import type { Swimmers } from "@/data/booking-store";
 import { bookableSports, type BookableSportId } from "@/data/units";
 import { holdSlot } from "@/features/booking/actions";
 import {
   availableAddOns,
   chosenAddOns,
+  defaultSwimmers,
   discountOn,
   formatDay,
   formatSlot,
   formatTime,
+  MAX_FAMILIES,
   MAX_RACKETS,
+  MAX_SWIMMERS,
   slotMinutes,
+  swimmerPrice,
 } from "@/features/booking/rules";
 import { PromoField, type Promo } from "@/features/booking/promo-field";
 import type { UnitOffer } from "@/features/booking/service";
@@ -32,21 +38,25 @@ export function SlotPicker({
   offers,
   moving,
   racketRate,
+  rates,
 }: {
   sport: BookableSportId;
   date: string;
   offers: UnitOffer[];
   racketRate: number;
+  rates: Pick<Rates, "swimming" | "swimmingKid" | "swimmingFamily">;
   moving?: {
     reference: string;
     paid: number;
     rackets: number;
+    swimmers?: Swimmers;
     addOns: string[];
     promo?: Promo;
   };
 }) {
   const [picked, setPicked] = useState<{ unitId: string; start: number }>();
   const [rackets, setRackets] = useState(moving?.rackets ?? 0);
+  const [swimmers, setSwimmers] = useState(moving?.swimmers ?? defaultSwimmers);
   const [gear, setGear] = useState(moving?.addOns ?? []);
   const [promo, setPromo] = useState(moving?.promo);
   const [error, setError] = useState<string>();
@@ -56,16 +66,25 @@ export function SlotPicker({
   const slot = unit?.slots.find(
     (item) => item.start === picked?.start && !item.taken,
   );
-  const area = unit?.area ?? offers[0]?.area;
+  // Gear depends on the area, so a mixed list offers none until one is chosen.
+  const area =
+    unit?.area ??
+    (offers.every((offer) => offer.area === offers[0]?.area)
+      ? offers[0]?.area
+      : undefined);
   const duration = unit
     ? unit.slotMinutes
     : (offers[0]?.slotMinutes ?? slotMinutes(sport));
   const sportAddOns = availableAddOns(sport, area);
+  const swimming = sport === "swimming";
+  const swimmerTotal = swimmerPrice(swimmers, rates);
+  const swimmerCount = swimmers.kids + swimmers.adults + swimmers.families;
   const extra = sport === "padel" ? rackets * racketRate : 0;
   const chosenGear = chosenAddOns(sport, gear, area);
-  const discount = slot ? discountOn(slot.price, promo?.percent ?? 0) : 0;
+  const court = swimming ? swimmerTotal : (slot?.price ?? 0);
+  const discount = slot ? discountOn(court, promo?.percent ?? 0) : 0;
   const total = slot
-    ? slot.price +
+    ? (swimming ? swimmerTotal : slot.price) +
       extra +
       chosenGear.reduce((sum, item) => sum + item.price, 0) -
       discount
@@ -80,6 +99,7 @@ export function SlotPicker({
         ...picked,
         date,
         rackets,
+        ...(swimming && { swimmers }),
         addOns: gear,
         promo: promo?.code,
         rescheduleOf: moving?.reference,
@@ -91,7 +111,7 @@ export function SlotPicker({
     <Button
       size="lg"
       className={cn(primary, "w-full")}
-      disabled={!slot || pending}
+      disabled={!slot || pending || (swimming && swimmerCount < 1)}
       onClick={proceed}
     >
       {pending
@@ -160,7 +180,9 @@ export function SlotPicker({
                               ? "Your time"
                               : item.taken
                                 ? "Taken"
-                                : formatBdt(item.price)}
+                                : swimming
+                                  ? "Open"
+                                  : formatBdt(item.price)}
                           </span>
                         </button>
                       </li>
@@ -209,6 +231,79 @@ export function SlotPicker({
                 <X aria-hidden="true" />
               </Button>
             </div>
+          )}
+
+          {swimming && unit && slot && !moving && (
+            <fieldset className="space-y-2">
+              <legend className="mb-2 text-xs font-bold tracking-widest text-muted-foreground uppercase">
+                Who is swimming?
+              </legend>
+              {(
+                [
+                  ["kids", "Kids", "per kid", rates.swimmingKid, MAX_SWIMMERS],
+                  [
+                    "adults",
+                    "Adults",
+                    "per adult",
+                    rates.swimming,
+                    MAX_SWIMMERS,
+                  ],
+                  [
+                    "families",
+                    "Family pass",
+                    "2 adults, 2 kids",
+                    rates.swimmingFamily,
+                    MAX_FAMILIES,
+                  ],
+                ] as const
+              ).map(([key, label, note, price, max]) => (
+                <div
+                  key={key}
+                  role="group"
+                  aria-label={label}
+                  className="flex items-center justify-between gap-3 rounded-lg border py-1 pr-1 pl-3"
+                >
+                  <p className="text-sm">
+                    <span className="font-semibold">{label}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {formatBdt(price)} {note}
+                    </span>
+                  </p>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      aria-label={`One ${label.toLowerCase()} fewer`}
+                      disabled={swimmers[key] === 0}
+                      onClick={() =>
+                        setSwimmers({ ...swimmers, [key]: swimmers[key] - 1 })
+                      }
+                    >
+                      <Minus aria-hidden="true" />
+                    </Button>
+                    <output className="flex w-6 justify-center font-bold">
+                      <RollingNumber value={String(swimmers[key])} />
+                    </output>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      aria-label={`One ${label.toLowerCase()} more`}
+                      disabled={swimmers[key] === max}
+                      onClick={() =>
+                        setSwimmers({ ...swimmers, [key]: swimmers[key] + 1 })
+                      }
+                    >
+                      <Plus aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+              {swimmerCount < 1 && (
+                <p role="alert" className="text-xs text-destructive">
+                  Choose at least one swimmer.
+                </p>
+              )}
+            </fieldset>
           )}
 
           {!moving && (sport === "padel" || sportAddOns.length > 0) && (
@@ -285,10 +380,31 @@ export function SlotPicker({
           <div aria-live="polite">
             {unit && slot ? (
               <dl className="space-y-2 border-t pt-3 text-sm">
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Court hire</dt>
-                  <dd className="tabular-nums">{formatBdt(slot.price)}</dd>
-                </div>
+                {swimming ? (
+                  (
+                    [
+                      ["Kids", swimmers.kids, rates.swimmingKid],
+                      ["Adults", swimmers.adults, rates.swimming],
+                      ["Family pass", swimmers.families, rates.swimmingFamily],
+                    ] as const
+                  )
+                    .filter(([, qty]) => qty > 0)
+                    .map(([label, qty, price]) => (
+                      <div key={label} className="flex justify-between">
+                        <dt className="text-muted-foreground">
+                          {label} × {qty}
+                        </dt>
+                        <dd className="tabular-nums">
+                          {formatBdt(qty * price)}
+                        </dd>
+                      </div>
+                    ))
+                ) : (
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">Court hire</dt>
+                    <dd className="tabular-nums">{formatBdt(slot.price)}</dd>
+                  </div>
+                )}
                 {extra > 0 && (
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">
@@ -332,7 +448,9 @@ export function SlotPicker({
               </dl>
             ) : (
               <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-                Choose a time to see the price.
+                {swimming
+                  ? "Choose a time, then add who is swimming."
+                  : "Choose a time to see the price."}
               </p>
             )}
           </div>

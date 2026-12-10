@@ -30,20 +30,22 @@ Boxing appears in the venue's video but not in its price document. On 2026-12-08
 
 ## Court and field prices (BDT per slot)
 
-| Facility                                       | Slot  | Price  |
-| ---------------------------------------------- | ----- | ------ |
-| Futsal field                                   | 1.5 h | 5,000  |
-| Football with floodlight **(proposed)**        | 2.5 h | 25,000 |
-| Football without floodlight **(proposed)**     | 2.5 h | 20,000 |
-| Padel indoor                                   | 1.5 h | 8,000  |
-| Padel outdoor                                  | 1.5 h | 5,000  |
-| Badminton                                      | 1 h   | 2,000  |
-| Squash                                         | 1 h   | 2,000  |
-| Swimming (1 h pool pass, adult) **(proposed)** | 1 h   | 800    |
-| Cricket indoor net                             | 1 h   | 3,500  |
-| Cricket outdoor net                            | 1 h   | 3,000  |
-| Cricket concrete net                           | 1 h   | 2,000  |
-| Cricket field                                  | Day   | 70,000 |
+| Facility                                                                                       | Slot  | Price             |
+| ---------------------------------------------------------------------------------------------- | ----- | ----------------- |
+| Futsal field                                                                                   | 1.5 h | 5,000             |
+| Football with floodlight **(proposed)**                                                        | 2.5 h | 25,000            |
+| Football without floodlight **(proposed)**                                                     | 2.5 h | 20,000            |
+| Padel indoor                                                                                   | 1.5 h | 8,000             |
+| Padel outdoor                                                                                  | 1.5 h | 5,000             |
+| Badminton                                                                                      | 1 h   | 2,000             |
+| Squash                                                                                         | 1 h   | 2,000             |
+| Swimming (1 h pool pass), per person: kid 500, adult 800; family pass (2 adults, 2 kids) 2,000 | 1 h   | 500 / 800 / 2,000 |
+| Cricket indoor net                                                                             | 1 h   | 3,500             |
+| Cricket outdoor net                                                                            | 1 h   | 3,000             |
+| Cricket concrete net                                                                           | 1 h   | 2,000             |
+| Cricket field                                                                                  | Day   | 70,000            |
+
+Swimming is sold per person, not per slot: the slot shows no price, and after choosing it the customer sets how many kids, adults and family passes (up to 10, 10 and 5). At least one is needed. A pool slot is shared: many bookings can hold the same hour **(assumed: no pool capacity limit yet)**. A booking made before this change counts as 1 adult.
 
 Football uses the floodlit price from the 15:30 slot onward **(assumed)**.
 

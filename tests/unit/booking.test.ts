@@ -411,6 +411,48 @@ describe("add-ons and promo codes", () => {
     expect(booking.total).toBe(7900);
   });
 
+  describe("swimming passes", () => {
+    const pool = {
+      unitId: "swimming-1",
+      date: "2026-12-10",
+      start: 10 * 60,
+      rackets: 0,
+    };
+
+    it("prices kids, adults and family passes by quantity", () => {
+      const { booking } = pay({
+        ...pool,
+        swimmers: { kids: 2, adults: 1, families: 1 },
+      });
+      // 2 x 500 + 800 + 2,000
+      expect(booking.total).toBe(3800);
+      expect(booking.swimmers).toEqual({ kids: 2, adults: 1, families: 1 });
+    });
+
+    it("needs at least one swimmer", () => {
+      const store = emptyStore();
+      for (const swimmers of [undefined, { kids: 0, adults: 0, families: 0 }]) {
+        expect(createHold(store, { ...pool, swimmers }, "a", now).ok).toBe(
+          false,
+        );
+      }
+    });
+
+    it("lets many bookings share one pool slot", () => {
+      const store = emptyStore();
+      const swimmers = { kids: 1, adults: 0, families: 0 };
+      store.customers.set("a", customer);
+      store.customers.set("b", customer);
+      const first = createHold(store, { ...pool, swimmers }, "a", now);
+      if (!first.ok) throw new Error(first.error);
+      expect(confirmHold(store, first.hold.id, "a", customer, now).ok).toBe(
+        true,
+      );
+      const second = createHold(store, { ...pool, swimmers }, "b", now);
+      expect(second.ok).toBe(true);
+    });
+  });
+
   it("supports swimming and cricket bookings (including indoor bowling machine and full-day field)", () => {
     expect(slotStarts("swimming")).toHaveLength(15);
     expect(slotStarts("cricket")).toHaveLength(15);
@@ -420,6 +462,7 @@ describe("add-ons and promo codes", () => {
       date: "2026-12-10",
       start: 10 * 60,
       rackets: 0,
+      swimmers: { kids: 0, adults: 1, families: 0 },
       addOns: ["swimming-locker"],
     });
     expect(swim.booking.total).toBe(900);
