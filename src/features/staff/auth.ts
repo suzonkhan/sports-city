@@ -3,13 +3,27 @@
  * the invented accounts. Without it the staff area stays closed. Real accounts
  * with their own passwords must replace this before launch.
  */
-import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 import type { BookingStore } from "@/data/booking-store";
 
 const SESSION_HOURS = 12;
 const MAX_FAILURES = 5;
 const LOCK_MINUTES = 5;
+
+/**
+ * Serverless hosts (Netlify) run each request in a fresh instance, so an
+ * in-memory session map is empty on the next request. The token therefore
+ * carries its own proof: `staffId.expiresAt.signature`, signed with a key
+ * derived from the server passcode.
+ */
+const sign = (body: string, secret: string) =>
+  createHmac("sha256", `abg-staff-session:${secret}`)
+    .update(body)
+    .digest("base64url");
+
+const serverSecret = () =>
+  process.env.ADMIN_PASSCODE || process.env.STAFF_PASSCODE;
 
 const digest = (value: string) => createHash("sha256").update(value).digest();
 
@@ -38,16 +52,37 @@ export function signInStaff(
     lock.failures += 1;
     return { ok: false, error: "That passcode is not right." };
   }
-  const token = randomUUID();
-  store.staffSessions.set(token, {
-    staffId: account.id,
-    expiresAt: now.getTime() + SESSION_HOURS * 3_600_000,
-  });
+  const expiresAt = now.getTime() + SESSION_HOURS * 3_600_000;
+  const body = `${account.id}.${expiresAt}`;
+  const token = `${body}.${sign(body, expected)}`;
+  store.staffSessions.set(token, { staffId: account.id, expiresAt });
   return { ok: true, token };
 }
 
-export function staffFor(store: BookingStore, token: string, now: Date) {
-  const session = store.staffSessions.get(token);
+function verifiedSession(token: string, secret: string | undefined) {
+  if (!secret) return undefined;
+  const cut = token.lastIndexOf(".");
+  if (cut < 1) return undefined;
+  const body = token.slice(0, cut);
+  const given = Buffer.from(token.slice(cut + 1));
+  const wanted = Buffer.from(sign(body, secret));
+  if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) {
+    return undefined;
+  }
+  const split = body.lastIndexOf(".");
+  const expiresAt = Number(body.slice(split + 1));
+  if (split < 1 || !Number.isFinite(expiresAt)) return undefined;
+  return { staffId: body.slice(0, split), expiresAt };
+}
+
+export function staffFor(
+  store: BookingStore,
+  token: string,
+  now: Date,
+  secret: string | undefined = serverSecret(),
+) {
+  const session =
+    store.staffSessions.get(token) ?? verifiedSession(token, secret);
   if (!session || session.expiresAt <= now.getTime()) return undefined;
   return store.staff.find((item) => item.id === session.staffId && item.active);
 }
