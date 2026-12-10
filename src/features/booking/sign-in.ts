@@ -5,6 +5,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 
 import type { BookingStore, Customer } from "@/data/booking-store";
+import { syncProfileOnSignIn } from "@/features/booking/profile";
 
 const CODE_MINUTES = 5;
 const TRIES = 5;
@@ -49,7 +50,12 @@ export function verifyCode(
   }
   const next = randomUUID();
   store.codes.delete(visitorId);
-  store.customers.set(next, { name: sent.name, phone: sent.phone });
+  const resolved = syncProfileOnSignIn(
+    store,
+    { name: sent.name, phone: sent.phone },
+    now,
+  );
+  store.customers.set(next, resolved);
   for (const hold of store.holds.values()) {
     if (hold.visitorId === visitorId) hold.visitorId = next;
   }

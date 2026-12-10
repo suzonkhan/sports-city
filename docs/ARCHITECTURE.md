@@ -38,9 +38,9 @@ Sample data is held in server memory behind interfaces, and resets on restart. I
 
 Rules and Server Actions are in `src/features/booking/`; courts, prices and the store are in `src/data/`. A visitor is a random id in an httpOnly cookie, replaced at sign-in. A hold is shown only to the visitor who made it. A booking is shown to the visitor who made it, or anyone signed in with its mobile number.
 
-## Staff
+## Admin
 
-`/staff` (day schedule and walk-ins), `/staff/lookup`, `/staff/sign-in` and, for admins, `/staff/closures`, `/staff/prices`, `/staff/reports` and `/staff/accounts`, outside the public layout and not indexed. Rules and Server Actions are in `src/features/staff/`. Every page and action checks the staff session, and admin ones check the role. Prices, holidays, closures and accounts live in the store, so public pages draw court prices at request time (`components/shared/live-price.tsx`). The sign-in is a demo: one server-side passcode opens invented accounts, and the area stays closed when it is not set.
+`/admin` (overview dashboard), `/admin/schedule` (day schedule and walk-ins), `/admin/lookup`, `/admin/sign-in` and, for admins, `/admin/closures`, `/admin/prices`, `/admin/reports` and `/admin/accounts`, outside the public layout and not indexed. Old `/staff/*` paths redirect to `/admin/*`. Dashboard UI and analytics helpers live in `src/features/admin/`, and domain rules and Server Actions in `src/features/staff/`. Every page and action checks the signed-in session, and admin ones check the role. Prices, holidays, closures and accounts live in the store, so public pages draw court prices at request time (`components/shared/live-price.tsx`). The sign-in is a demo: one server-side passcode (`ADMIN_PASSCODE` or `STAFF_PASSCODE`) opens invented accounts, and the area stays closed when it is not set.
 
 ## Rendering
 

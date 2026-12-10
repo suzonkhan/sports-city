@@ -8,19 +8,19 @@ export function Visit() {
       id="visit"
       className="on-stage relative bg-stage py-24 text-stage-foreground sm:py-32"
     >
-      <div className="reveal-up mx-auto w-full max-w-7xl px-4 sm:px-8">
+      <div className="reveal-up mx-auto w-full max-w-7xl px-4 text-center sm:px-8">
         <BlurText
           text="Book your court online"
-          className="max-w-3xl text-4xl font-extrabold uppercase sm:text-7xl"
+          className="mx-auto max-w-3xl text-4xl font-extrabold uppercase sm:text-7xl"
         />
-        <p className="mt-6 max-w-prose text-stage-muted-foreground">
+        <p className="mx-auto mt-6 max-w-prose text-stage-muted-foreground">
           Courts and fields are booked and paid for on this website. Call us for
           information.
         </p>
         <BookButton className="mt-8" />
         <a
           href={`tel:${siteConfig.phone}`}
-          className="mt-8 block w-fit rounded-sm font-heading text-3xl font-extrabold text-electric-bright underline-offset-8 hover:underline sm:text-5xl"
+          className="mx-auto mt-8 block w-fit rounded-sm font-heading text-3xl font-extrabold text-stage-foreground underline-offset-8 hover:underline sm:text-5xl"
         >
           {siteConfig.phoneDisplay}
         </a>

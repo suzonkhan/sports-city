@@ -26,7 +26,7 @@ export async function currentAdmin() {
 /** For admin pages: sends everyone else away before anything is read. */
 export async function requireAdmin() {
   const staff = await currentStaff();
-  if (!staff) redirect("/staff/sign-in");
-  if (staff.role !== "admin") redirect("/staff");
+  if (!staff) redirect("/admin/sign-in");
+  if (staff.role !== "admin") redirect("/admin");
   return staff;
 }

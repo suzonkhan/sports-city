@@ -7,8 +7,15 @@ import {
   createHold,
 } from "@/features/booking/service";
 import { signInStaff, staffFor } from "@/features/staff/auth";
+import { ensureDemoSchedule } from "@/features/staff/demo-seed";
 import { walkInSchema } from "@/features/staff/schemas";
-import { daySchedule, findBookings, walkIn } from "@/features/staff/service";
+import {
+  daySchedule,
+  describeBlock,
+  describeHold,
+  findBookings,
+  walkIn,
+} from "@/features/staff/service";
 
 /** A Wednesday, 12:00 in Dhaka. */
 const now = new Date("2026-12-09T06:00:00Z");
@@ -121,7 +128,7 @@ describe("schedule and lookup", () => {
         "booked",
       );
     }
-    expect(rows[0].cells[0].state).toBe("ended");
+    expect(rows[0].cells[0]).toMatchObject({ state: "free", past: true });
   });
 
   it("finds by reference, part of a number or a name", () => {
@@ -137,5 +144,42 @@ describe("schedule and lookup", () => {
     }
     expect(findBookings(store, "01")).toEqual([]);
     expect(findBookings(store, "nobody")).toEqual([]);
+  });
+
+  it("seeds walk-in, online, held with expiry, and blocked with id on today", () => {
+    const store = emptyStore();
+    ensureDemoSchedule(store, now);
+    // Calling a second time is a no-op.
+    ensureDemoSchedule(store, now);
+
+    const rows = daySchedule(store, "futsal", sale.date, now);
+    const cells = rows.flatMap((row) => row.cells);
+
+    const booked = cells.filter((c) => c.state === "booked");
+    expect(booked.length).toBeGreaterThanOrEqual(2);
+    const walkIns = booked.filter(
+      (c) => store.bookings.get(c.reference!)?.takenBy,
+    );
+    const onlines = booked.filter(
+      (c) => !store.bookings.get(c.reference!)?.takenBy,
+    );
+    expect(walkIns.length).toBeGreaterThanOrEqual(1);
+    expect(onlines.length).toBeGreaterThanOrEqual(1);
+
+    const held = cells.find((c) => c.state === "held");
+    expect(held?.holdId).toBeTruthy();
+    expect(held?.holdExpiresAt).toBeGreaterThan(now.getTime());
+    const holdView = describeHold(store, store.holds.get(held!.holdId!)!);
+    expect(holdView.customerName).toBeTruthy();
+    expect(holdView.total).toBeGreaterThan(0);
+
+    const blocked = cells.find((c) => c.state === "blocked");
+    expect(blocked?.blockId).toBeTruthy();
+    expect(blocked?.reason).toBeTruthy();
+    const blockObj = store.venue.blocks.find((b) => b.id === blocked!.blockId);
+    const blockView = describeBlock(store, blockObj!);
+    expect(blockView.byName).toBe("Manager");
+    expect(blockView.byRole).toBe("Admin");
+    expect(blockView.at).toBe(now.getTime());
   });
 });

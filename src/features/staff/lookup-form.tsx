@@ -47,7 +47,7 @@ export function LookupForm({
             autoComplete="off"
             aria-invalid={Boolean(problem)}
             aria-describedby={problem ? "query-problem" : undefined}
-            className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3 aria-invalid:border-destructive"
+            className="mt-1 h-11 w-full rounded-sm border border-admin-line bg-admin-surface px-3 text-admin-ink aria-invalid:border-destructive"
           />
         </label>
         <Button type="submit" size="lg" disabled={isSubmitting}>
@@ -63,7 +63,7 @@ export function LookupForm({
         {notice && <p className="mb-3 font-semibold">{notice}</p>}
         {found && (
           <>
-            <p className="mb-3 text-sm text-muted-foreground">
+            <p className="mb-3 text-sm text-admin-muted">
               {found.length === 0
                 ? "No bookings match."
                 : `${found.length} found, newest first.`}
@@ -72,7 +72,7 @@ export function LookupForm({
               {found.map((booking) => (
                 <li
                   key={booking.reference}
-                  className="rounded-xl border bg-card p-4"
+                  className="rounded-admin-card border border-admin-line/80 bg-admin-surface p-5 shadow-admin-card"
                 >
                   <BookingDetails booking={booking} />
                   {moveDates && (

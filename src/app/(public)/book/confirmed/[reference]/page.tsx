@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { PageHero } from "@/components/shared/page-hero";
+import { QrCode } from "@/components/shared/qr-code";
 import { Button } from "@/components/ui/button";
 import { bookingStore } from "@/data/booking-store";
 import { BookingSummary } from "@/features/booking/booking-summary";
+import {
+  ensureDemoMember,
+  gatePassVerification,
+} from "@/features/booking/member-demo";
 import { readVisitorId } from "@/features/booking/visitor";
 import { formatBdt } from "@/lib/format";
 
@@ -17,6 +23,8 @@ export const metadata: Metadata = {
 async function Receipt({ params }: { params: Promise<{ reference: string }> }) {
   const { reference } = await params;
   const visitorId = await readVisitorId();
+  await io();
+  ensureDemoMember(bookingStore, new Date());
   const booking = bookingStore.bookings.get(reference);
 
   // A reference alone is not enough: it takes the same device or number.
@@ -37,12 +45,29 @@ async function Receipt({ params }: { params: Promise<{ reference: string }> }) {
     );
   }
 
+  const { token, qrPayload } = gatePassVerification(booking);
+
   return (
     <div className="rounded-xl border bg-card p-6">
-      <p className="text-sm text-muted-foreground">Booking reference</p>
-      <p className="font-heading text-4xl font-extrabold tracking-wide">
-        {booking.reference}
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-sm text-muted-foreground">Booking reference</p>
+          <p className="font-heading text-4xl font-extrabold tracking-wide">
+            {booking.reference}
+          </p>
+        </div>
+        <div className="flex flex-col items-center rounded-xl border border-dashed bg-muted/40 p-3 text-center">
+          <QrCode
+            value={qrPayload}
+            label={`Gate pass QR code for ${booking.reference}`}
+            size={96}
+          />
+          <p className="mt-1.5 font-mono text-xs font-bold">#{token}</p>
+          <p className="text-[0.6875rem] font-semibold text-muted-foreground uppercase">
+            {booking.cancelled ? "Void pass" : "Gate Pass"}
+          </p>
+        </div>
+      </div>
       <p className="mt-4 rounded-lg border border-dashed p-3 text-sm">
         This is a demo. No money was taken and no court is reserved at the
         venue.

@@ -8,6 +8,8 @@ export const bookableSports = [
   { id: "badminton", name: "Badminton", slotMinutes: 60 },
   { id: "basketball", name: "Basketball", slotMinutes: 60 },
   { id: "squash", name: "Squash", slotMinutes: 60 },
+  { id: "swimming", name: "Swimming", slotMinutes: 60 },
+  { id: "cricket", name: "Cricket", slotMinutes: 60 },
 ] as const;
 
 export type BookableSportId = (typeof bookableSports)[number]["id"];
@@ -16,9 +18,11 @@ export type Unit = {
   id: string;
   sport: BookableSportId;
   name: string;
-  /** Padel courts are chosen by indoor or outdoor. */
-  area?: "indoor" | "outdoor";
+  /** Padel courts and cricket nets are filtered by area/surface. */
+  area?: "indoor" | "outdoor" | "concrete" | "field";
   rate: RateKey;
+  /** Optional duration override (e.g. full-day cricket field). */
+  slotMinutes?: number;
   /** Floor space used. Units that share any cannot be booked together. */
   resources: string[];
 };
@@ -80,4 +84,44 @@ export const units: Unit[] = [
     resources: ["basketball-b"],
   },
   ...numbered(3, "squash", "squash", "Court"),
+  {
+    id: "swimming-1",
+    sport: "swimming",
+    name: "Main pool",
+    rate: "swimming",
+    resources: ["swimming-1"],
+  },
+  ...numbered(
+    7,
+    "cricket",
+    "cricketIndoor",
+    "Indoor net",
+    "cricket-in",
+    "indoor",
+  ),
+  ...numbered(
+    10,
+    "cricket",
+    "cricketOutdoor",
+    "Outdoor net",
+    "cricket-out",
+    "outdoor",
+  ),
+  ...numbered(
+    3,
+    "cricket",
+    "cricketConcrete",
+    "Concrete net",
+    "cricket-con",
+    "concrete",
+  ),
+  {
+    id: "cricket-field-1",
+    sport: "cricket",
+    name: "Cricket field",
+    area: "field",
+    rate: "cricketField",
+    slotMinutes: 15 * 60,
+    resources: ["cricket-field-1"],
+  },
 ];

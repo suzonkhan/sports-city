@@ -15,6 +15,11 @@ export type Rates = {
   padelOutdoor: number;
   badminton: number;
   squash: number;
+  swimming: number;
+  cricketIndoor: number;
+  cricketOutdoor: number;
+  cricketConcrete: number;
+  cricketField: number;
   basketballFull: Banded;
   basketballHalf: Banded;
   /** Per racket, per padel slot. */
@@ -29,6 +34,11 @@ export const defaultRates: Rates = {
   padelOutdoor: 5000,
   badminton: 2000,
   squash: 2000,
+  swimming: 800,
+  cricketIndoor: 3500,
+  cricketOutdoor: 3000,
+  cricketConcrete: 2000,
+  cricketField: 70000,
   basketballFull: {
     weekday: { offPeak: 4000, peak: 5000 },
     weekend: { offPeak: 5000, peak: 6000 },

@@ -13,11 +13,11 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
   const current = items[index];
 
   return (
-    <div className="max-w-2xl">
+    <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
       <svg
         aria-hidden="true"
         viewBox="0 0 48 36"
-        className="h-12 w-16 fill-electric"
+        className="h-12 w-16 fill-stage dark:fill-stage-foreground"
       >
         <path d="M0 36V18C0 8 5 2 15 0l2 5c-5 1-8 4-8 9h8v22zm27 0V18c0-10 5-16 15-18l2 5c-5 1-8 4-8 9h8v22z" />
       </svg>
@@ -45,7 +45,7 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
       <div
         role="group"
         aria-label="Choose a review"
-        className="mt-6 -ml-2 flex gap-1"
+        className="mt-6 flex justify-center gap-1"
       >
         {items.map((item, i) => (
           <button
@@ -60,7 +60,7 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
               className={cn(
                 "block h-2.5 rounded-full transition-[width,background-color] duration-250",
                 i === index
-                  ? "w-6 bg-electric"
+                  ? "w-6 bg-stage dark:bg-stage-foreground"
                   : "w-2.5 bg-muted-foreground/50",
               )}
             />

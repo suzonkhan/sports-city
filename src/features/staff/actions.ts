@@ -6,6 +6,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { bookingStore as store } from "@/data/booking-store";
+import { assignBallBoy as assignBallBoyRule } from "@/features/staff/admin";
+import { ballBoy as ballBoySchema } from "@/features/staff/admin-schemas";
 import { signInStaff } from "@/features/staff/auth";
 import {
   searchSchema,
@@ -28,7 +30,7 @@ export async function staffSignIn(input: unknown) {
   const result = signInStaff(
     store,
     request.data,
-    process.env.STAFF_PASSCODE,
+    process.env.ADMIN_PASSCODE || process.env.STAFF_PASSCODE,
     new Date(),
   );
   if (!result.ok) return { error: result.error };
@@ -38,7 +40,7 @@ export async function staffSignIn(input: unknown) {
     secure: process.env.NODE_ENV === "production",
     maxAge: 60 * 60 * 12,
   });
-  redirect("/staff");
+  redirect("/admin");
 }
 
 export async function staffSignOut() {
@@ -66,4 +68,14 @@ export async function searchBookings(input: unknown) {
   const request = searchSchema.safeParse(input);
   if (!request.success) return invalid;
   return { found: findBookings(store, request.data.query) };
+}
+
+export async function assignBallBoy(input: unknown) {
+  const staff = await currentStaff();
+  if (!staff) return signedOut;
+  const request = ballBoySchema.safeParse(input);
+  if (!request.success) return invalid;
+  const result = assignBallBoyRule(store, request.data, new Date());
+  refresh();
+  return result.ok ? { ok: true } : { error: result.error };
 }

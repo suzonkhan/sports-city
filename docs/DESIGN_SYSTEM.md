@@ -8,18 +8,18 @@ Tokens live in `src/app/globals.css` and are the only source of color values. `t
 | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Page and surfaces                   | `bg-background`, `bg-card`, `bg-muted`, `bg-accent`                                            |
 | Text                                | `text-foreground`, `text-muted-foreground`; `text-disabled-foreground` only for disabled items |
-| Main action (gold, obsidian text)   | `bg-primary text-primary-foreground`                                                           |
-| Positive action (emerald)           | `bg-success text-success-foreground`                                                           |
+| Main action (logo navy)             | `bg-primary text-primary-foreground`                                                           |
+| Positive action (sport teal)        | `bg-success text-success-foreground`                                                           |
 | Danger                              | `bg-destructive text-destructive-foreground`                                                   |
 | Always-dark brand areas (logo navy) | `bg-brand`, `bg-brand-surface`, `text-brand-foreground`, `text-brand-accent`                   |
-| Public website dark sections        | `bg-stage`, `bg-stage-deep`, `text-stage-foreground`, `text-stage-muted-foreground`            |
-| Public website action               | `bg-electric text-electric-foreground`; `text-electric-bright` on dark only                    |
+| Public website & primary surfaces   | `bg-stage`, `bg-stage-deep`, `text-stage-foreground`, `text-stage-muted-foreground`            |
+| Public website booking CTA          | `bg-electric text-electric-foreground`; minimal `electric-bright` highlights on dark only      |
 | Sport identity                      | `bg-sport-<id>-bg text-sport-<id>`                                                             |
 | Booking status                      | `bg-status-<name>-bg text-status-<name>` (paid, pending, cancelled, reserved)                  |
 
-Brand values come from the supplied ABG palette. Changes made for contrast, with approval: obsidian text on gold; no gold text on light; darker padel, badminton and swimming labels; a football color added. Added by the AI and open to change: the dark theme, `--input`, `--ring` and `--disabled-foreground` values.
+Brand values come from the ABG Sports City logo and brand palette: logo navy `#183B59` (`--stage`, `--brand`, `--primary`, `--admin-brand`) leads across surfaces and UI controls, obsidian `#0D0D0D` (`--stage-deep`, light `--foreground`, dark `--background`) anchors deep sections, cobalt `#030A8C` (`--electric` family) is used sparingly for primary booking CTAs and selected slot states, and sport teal `#038C7F` (`--success`, `--admin-accent-2`, minimal `--electric-bright` `#39D6C6`) provides subtle highlights and dark-mode focus rings. Sport-specific hues (`--sport-*`) remain distinct per discipline for schedule legibility, with `--input`, `--ring`, and `--disabled-foreground` tuned for WCAG contrast.
 
-The public website uses deep indigo, white and electric blue, chosen by the owner from the Jaguar TCS Racing site as a reference. Gold stays the main action color elsewhere. Add the `on-stage` class to dark sections so focus rings stay visible.
+The public website, booking portal, and admin dashboard all share this unified navy/cobalt/teal/obsidian identity. Add the `on-stage` class to dark sections so focus rings stay visible.
 
 ## Type
 

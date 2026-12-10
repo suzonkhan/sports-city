@@ -5,15 +5,14 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { addOns } from "@/data/add-ons";
-import type { BookableSportId } from "@/data/units";
-import { MAX_RACKETS } from "@/features/booking/rules";
+import { units, type BookableSportId } from "@/data/units";
+import { availableAddOns, MAX_RACKETS } from "@/features/booking/rules";
 import { detailsSchema } from "@/features/booking/schemas";
 import { bookWalkIn } from "@/features/staff/actions";
 import { formatBdt } from "@/lib/format";
 
 const field =
-  "mt-1 h-10 w-full rounded-lg border border-input bg-background px-3 aria-invalid:border-destructive";
+  "mt-1 h-10 w-full rounded-sm border border-admin-line bg-admin-surface px-3 text-admin-ink aria-invalid:border-destructive";
 
 /** Cash is taken at the desk, then the slot is booked. */
 export function WalkInForm({
@@ -34,10 +33,12 @@ export function WalkInForm({
   const form = useForm({ resolver: zodResolver(detailsSchema) });
   const { errors, isSubmitting } = form.formState;
 
+  const area = units.find((u) => u.id === slot.unitId)?.area;
+  const sportAddOns = availableAddOns(sport, area);
   const total =
     price +
     rackets * racketRate +
-    addOns[sport]
+    sportAddOns
       .filter((item) => gear.includes(item.id))
       .reduce((sum, item) => sum + item.price, 0);
 
@@ -95,26 +96,28 @@ export function WalkInForm({
           </select>
         </label>
       )}
-      <fieldset className="space-y-1">
-        <legend className="mb-1 text-sm font-semibold">Gear</legend>
-        {addOns[sport].map((item) => (
-          <label key={item.id} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={gear.includes(item.id)}
-              onChange={(event) =>
-                setGear(
-                  event.target.checked
-                    ? [...gear, item.id]
-                    : gear.filter((id) => id !== item.id),
-                )
-              }
-            />
-            <span className="flex-1">{item.name}</span>
-            <span className="tabular-nums">{formatBdt(item.price)}</span>
-          </label>
-        ))}
-      </fieldset>
+      {sportAddOns.length > 0 && (
+        <fieldset className="space-y-1">
+          <legend className="mb-1 text-sm font-semibold">Gear</legend>
+          {sportAddOns.map((item) => (
+            <label key={item.id} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={gear.includes(item.id)}
+                onChange={(event) =>
+                  setGear(
+                    event.target.checked
+                      ? [...gear, item.id]
+                      : gear.filter((id) => id !== item.id),
+                  )
+                }
+              />
+              <span className="flex-1">{item.name}</span>
+              <span className="tabular-nums">{formatBdt(item.price)}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       {errors.root && (
         <p role="alert" className="text-sm text-destructive">
           {errors.root.message}

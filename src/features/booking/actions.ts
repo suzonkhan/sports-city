@@ -10,9 +10,11 @@ import {
   codeSchema,
   detailsSchema,
   idSchema,
+  profileSchema,
   promoSchema,
   slotSchema,
 } from "@/features/booking/schemas";
+import { updateMemberProfile } from "@/features/booking/profile";
 import {
   confirmHold,
   createHold,
@@ -75,6 +77,21 @@ export async function checkCode(input: unknown) {
 export async function signOut() {
   await setVisitorId(endSession(store, await readVisitorId()));
   refresh();
+}
+
+export async function saveProfile(input: unknown) {
+  const parsed = profileSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false as const,
+      error: parsed.error.issues[0]?.message ?? invalid.error,
+    };
+  }
+  const visitorId = await readVisitorId();
+  const result = updateMemberProfile(store, visitorId, parsed.data, new Date());
+  if (!result.ok) return result;
+  refresh();
+  return result;
 }
 
 /** Demo payment: no money moves and no card or wallet details are asked. */

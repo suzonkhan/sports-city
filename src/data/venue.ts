@@ -99,9 +99,26 @@ export const sportFacts: SportFacts[] = [
     image: "/media/pool.webp",
     imageAlt: "The indoor swimming pool with marked lanes",
     courts: "Pool, jacuzzi, sauna, steam",
-    slot: "1 hour walk-in",
+    slot: "1 hour",
     price: "From BDT 500",
-    bookable: false,
+    rates: ["swimming"],
+    bookable: true,
+  },
+  {
+    id: "cricket",
+    name: "Cricket",
+    image: "/media/cricket-field.jpg",
+    imageAlt: "Wooden cricket stumps set on the pitch",
+    courts: "20 nets, 1 field",
+    slot: "1 hour / full day",
+    price: "From BDT 2,000",
+    rates: [
+      "cricketIndoor",
+      "cricketOutdoor",
+      "cricketConcrete",
+      "cricketField",
+    ],
+    bookable: true,
   },
 ];
 
@@ -114,33 +131,27 @@ export const venueNumbers = [
 
 export const programmes = [
   {
-    name: "Pool and wellness",
-    href: "/membership",
-    image: "/media/pool.webp",
-    imageAlt: "The indoor swimming pool",
-    lines: [
-      "Adults BDT 800 an hour, kids BDT 500",
-      "Membership from BDT 6,000 a month",
-    ],
+    name: "Football academy",
+    href: "/academy#football",
+    image: "/media/football-academy.jpg",
+    imageAlt: "A football boot resting on a match ball on grass",
+    lines: ["Arranged directly with the venue", "Call us for details"],
   },
   {
     name: "Swimming academy",
     href: "/academy#swimming",
-    image: "/media/swimmer.webp",
-    imageAlt: "A swimmer training in the pool",
+    image: "/media/swimming-academy.webp",
+    imageAlt: "The indoor swimming pool with marked lanes",
     lines: [
       "8 one-hour sessions a month",
       "Group class: kids BDT 5,000, adults BDT 6,000",
     ],
   },
   {
-    name: "Padel coaching",
-    href: "/academy#padel",
-    image: "/media/coaching.webp",
-    imageAlt: "A player practising a padel shot",
-    lines: [
-      "One hour of coaching from BDT 7,000",
-      "Academy BDT 5,000 a month, admission BDT 10,000",
-    ],
+    name: "Cricket academy",
+    href: "/academy#cricket",
+    image: "/media/cricket-academy.jpg",
+    imageAlt: "A cricket batsman striking the ball on the pitch",
+    lines: ["Arranged directly with the venue", "Call us for details"],
   },
 ];

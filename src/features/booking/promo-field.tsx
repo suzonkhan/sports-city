@@ -64,7 +64,7 @@ export function PromoField({
           aria-describedby={errors.code ? "promo-error" : undefined}
           placeholder="PROMO (ARENA10)"
           autoComplete="off"
-          className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-sm font-semibold uppercase placeholder:text-muted-foreground"
+          className="h-11 min-w-0 flex-1 rounded-sm border border-input bg-background px-3 text-sm font-semibold uppercase placeholder:text-muted-foreground"
         />
         <Button
           type="submit"

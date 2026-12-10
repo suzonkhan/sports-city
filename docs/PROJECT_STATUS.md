@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-09.
+Updated 2026-12-10.
 
 ## Roadmap
 
@@ -8,20 +8,20 @@ Updated 2026-12-09.
 2. [x] Public site
 3. [x] Booking flow with simulated sign-in and payment
 4. [x] My bookings and rescheduling
-5. [x] Staff dashboard (demo)
+5. [x] Admin dashboard (demo)
 6. [ ] Accessibility and testing pass
 
 Later: database, real SMS codes, payment gateway, hosting, monitoring, backups, CI.
 
 ## Next task
 
-The staff dashboard works as a demo at `/staff`: front desk schedule, walk-ins and lookup, plus admin closures, prices, holidays, cancel and refund records, reports and staff accounts. It needs `STAFF_PASSCODE` (see `.env.example`). Next: the accessibility and testing pass.
+The admin dashboard works as a demo at `/admin` (with `/staff/*` redirecting to `/admin/*`): an overview dashboard (revenue, occupancy gauge, peak hours, demand chart, recent activity, closures summary), an interactive notifications menu in the header (live holds, bookings, cancellations, blocks, and closures), plus an interactive `/admin/schedule` (status-mark filters, live search, hold countdowns, drawer walk-in booking, and admin block/unblock with seeded demo walk-in, online, paying, and blocked slots on today and tomorrow), `/admin/lookup`, and admin closures, prices, holidays, cancel and refund records, reports and accounts. It needs `ADMIN_PASSCODE` or `STAFF_PASSCODE` (see `.env.example`). Next: the accessibility and testing pass.
 
-The owner approved the booking mock-up's layout with ABG's own rules, so pay at venue, a peak surcharge and a service fee are not built. Gear add-ons and a promo code were added on 2026-12-09 at the owner's request. The mock-up's QR gate pass is not built either; the confirmation shows a reference. The sport cards, date panel and order panel follow the mock-up; the court list was left as it was, as the owner asked.
+The owner approved the booking mock-up's layout with ABG's own rules, so pay at venue, a peak surcharge and a service fee are not built. Gear add-ons and a promo code were added on 2026-12-09 at the owner's request. On 2026-12-10, `/bookings` was upgraded into a member portal with profile & preference management, KPI summary, search/filters, previous booking history seeded under demo mobile `01814758170` (`src/features/booking/member-demo.ts`), and scannable SVG QR Gate Passes (`src/lib/qr.ts`) on `/bookings` and `/book/confirmed/[reference]`. The sport cards, date panel and order panel follow the mock-up; the court list was left as it was, as the owner asked.
 
 To confirm with the owner: the assumed rules marked in `BUSINESS_RULES.md`.
 
-The padel page (`/sports/padel`) was redesigned on 2026-12-09 with its own layout (`padel-landing.tsx`): figures strip, indoor and outdoor court cards, booking steps, daily slot times and price tables. It borrows the section order of the ISD padel page, with none of its text. It also has a features section, a photo gallery and a review carousel, fed by invented sample content in `src/data/padel-content.ts` (labelled as sample on the page; replace with real photos and quotes). An upcoming-events row and three blog cards were added with sample data too; the events have no sign-up and are not in `BUSINESS_RULES.md`. The blog is built as a demo: `/blog` and `/blog/[slug]` read invented posts from `src/data/blog.ts` (no CMS, not in the main menu, not in `PRD.md`). Replace the posts with the venue's own articles before launch. Court counts (12 indoor, 16 outdoor) and "14 days ahead" are written in the page, not read from data.
+The padel page (`/sports/padel`) was redesigned on 2026-12-09 with its new layout (`padel-landing.tsx`): pinned `Hero`, `WhyPlayHere`, figures strip (`CountUp`), `CommunityCloud`, `GalleryMap`, `PadelPriceCard`, `ReviewsChat`, `FaqSplit`, `VideoCta` and `SportBlogSection`. On 2026-12-10 all other sport pages (`/sports/[slug]` via `sport-landing.tsx` and `src/data/sport-content.ts`) were updated to match that same section order and design, adapting sections to each sport's rules (boxing stays enquiry-only, swimming keeps its pool conditions notice plus enquiry-only membership/academy cards, and swimming 1 h pool passes + cricket 2 nets/pitches 1 h slots were enabled for online booking on `/book` with provisional rates). Features, photo galleries, community cards and review threads use invented sample content (labelled as sample on the page; replace with real photos and quotes). The blog is built as a demo: `/blog` and `/blog/[slug]` read invented posts from `src/data/blog.ts` (no CMS, not in the main menu, not in `PRD.md`). Replace the posts with the venue's own articles before launch. Court counts (12 indoor, 16 outdoor) and "14 days ahead" on padel are written in the page, not read from data.
 
 Competitor notes and ideas awaiting a choice are in `REFERENCE_ISD.md`.
 
@@ -30,7 +30,7 @@ Competitor notes and ideas awaiting a choice are in `REFERENCE_ISD.md`.
 - Add-on items and prices, and the `ARENA10` promo code and its terms.
 - Badminton court count (12, handwritten).
 - Squash building name (typed "Zulcan", handwritten note differs).
-- The overview says 9 disciplines; 7 are listed. Cricket and boxing (seen in the video) are probably the other two; courts and prices unknown.
+- Swimming 1 h online booking pass rate (BDT 800); Cricket has 7 indoor nets (3,500/hr + 4,500/hr bowling machine), 10 outdoor nets (3,000/hr), 3 concrete nets (2,000/hr), and 1 field (70,000/day). Boxing remains enquiry-only with courts and prices unknown.
 - Single padel court price.
 - Football and basketball prices are marked proposed.
 - Floodlit price start time; weekend days.
@@ -55,9 +55,9 @@ Database and ORM, SMS provider, payment gateway, hosting.
 
 ## Known issues and technical debt
 
-- About a quarter of slots show as taken from invented sample data.
+- About a quarter of slots show as Booked from invented sample data. Those have no customer record, but a ball boy can still be assigned.
 - `pnpm` on the development machine resolves to an unconfigured nvm shim.
 - An unknown sport address shows the not-found page with status 200 and `noindex`, because Cache Components sends the page shell first. A real 404 status needs a proxy check.
 - ESLint is held at 9 because Next's lint plugins do not support 10.
 - The hero video is 76 MB (1080p, 36 s). It needs a compressed web version, ideally also a smaller one for phones, before launch.
-- Section pictures in `public/media/` are stills from that video. Replace them with photos; none shows badminton, cricket or boxing, so those pages have no picture.
+- Section pictures in `public/media/` mix stills from the venue video, user-supplied cutouts/photos, and temporary Unsplash stock photos (for football/cricket academies, badminton, cricket, boxing, basketball, turf and pool galleries). Replace temporary photos with real venue photos before launch.

@@ -5,10 +5,10 @@ import { useState, useTransition } from "react";
 
 import { RollingNumber } from "@/components/motion/rolling-number";
 import { Button } from "@/components/ui/button";
-import { addOns } from "@/data/add-ons";
 import { bookableSports, type BookableSportId } from "@/data/units";
 import { holdSlot } from "@/features/booking/actions";
 import {
+  availableAddOns,
   chosenAddOns,
   discountOn,
   formatDay,
@@ -56,8 +56,13 @@ export function SlotPicker({
   const slot = unit?.slots.find(
     (item) => item.start === picked?.start && !item.taken,
   );
+  const area = unit?.area ?? offers[0]?.area;
+  const duration = unit
+    ? unit.slotMinutes
+    : (offers[0]?.slotMinutes ?? slotMinutes(sport));
+  const sportAddOns = availableAddOns(sport, area);
   const extra = sport === "padel" ? rackets * racketRate : 0;
-  const chosenGear = chosenAddOns(sport, gear);
+  const chosenGear = chosenAddOns(sport, gear, area);
   const discount = slot ? discountOn(slot.price, promo?.percent ?? 0) : 0;
   const total = slot
     ? slot.price +
@@ -146,7 +151,9 @@ export function SlotPicker({
                         >
                           <span className="sr-only">{offer.name}, </span>
                           <span className="block text-sm font-semibold">
-                            {formatTime(item.start)}
+                            {offer.slotMinutes >= 900
+                              ? "Full day"
+                              : formatTime(item.start)}
                           </span>
                           <span className="block text-xs">
                             {item.current
@@ -172,11 +179,11 @@ export function SlotPicker({
       >
         <div className="on-stage bg-stage-deep p-5 text-stage-foreground">
           <div className="flex items-start justify-between gap-3">
-            <h2 className="text-xs font-bold tracking-widest text-electric-bright uppercase">
+            <h2 className="text-xs font-bold tracking-widest text-stage-muted-foreground uppercase">
               Your booking
             </h2>
-            <span className="rounded-md bg-electric px-2 py-1 text-xs font-bold whitespace-nowrap text-electric-foreground">
-              {slotMinutes(sport)} min
+            <span className="rounded-md bg-stage px-2 py-1 text-xs font-bold whitespace-nowrap text-stage-foreground">
+              {duration >= 900 ? "Full day" : `${duration} min`}
             </span>
           </div>
           <p className="mt-1 font-heading text-lg font-bold">
@@ -191,7 +198,7 @@ export function SlotPicker({
           {unit && slot && (
             <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted py-1 pr-1 pl-3">
               <p className="text-sm font-semibold">
-                {formatSlot(sport, slot.start)}
+                {formatSlot(sport, slot.start, duration)}
               </p>
               <Button
                 variant="ghost"
@@ -204,7 +211,7 @@ export function SlotPicker({
             </div>
           )}
 
-          {!moving && (
+          {!moving && (sport === "padel" || sportAddOns.length > 0) && (
             <>
               <fieldset className="space-y-2">
                 <legend className="mb-2 text-xs font-bold tracking-widest text-muted-foreground uppercase">
@@ -244,10 +251,10 @@ export function SlotPicker({
                     </div>
                   </div>
                 )}
-                {addOns[sport].map((item) => (
+                {sportAddOns.map((item) => (
                   <label
                     key={item.id}
-                    className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 text-sm hover:border-electric"
+                    className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 text-sm hover:border-stage"
                   >
                     <input
                       type="checkbox"
@@ -259,7 +266,7 @@ export function SlotPicker({
                             : gear.filter((id) => id !== item.id),
                         )
                       }
-                      className="size-4 shrink-0 accent-electric"
+                      className="size-4 shrink-0 accent-stage"
                     />
                     <span className="flex-1">{item.name}</span>
                     <span className="font-bold whitespace-nowrap tabular-nums">
@@ -270,6 +277,9 @@ export function SlotPicker({
               </fieldset>
               <PromoField applied={promo} onApply={setPromo} />
             </>
+          )}
+          {!moving && sport !== "padel" && sportAddOns.length === 0 && (
+            <PromoField applied={promo} onApply={setPromo} />
           )}
 
           <div aria-live="polite">

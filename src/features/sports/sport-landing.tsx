@@ -1,101 +1,227 @@
 import Link from "next/link";
 
+import { CountUp } from "@/components/motion/count-up";
 import { BookButton, InfoCallButton } from "@/components/shared/actions";
-import { PageHero } from "@/components/shared/page-hero";
-import { PriceTable } from "@/components/shared/price-table";
-import { sportPages, type SportPage } from "@/data/sports";
+import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site";
+import type { RatePath } from "@/data/rates";
+import { sportLandingContent } from "@/data/sport-content";
+import { sportExtras } from "@/data/sport-extras";
+import type { SportPage } from "@/data/sports";
+import { Hero } from "@/features/home/hero";
+import { CommunityCloud } from "@/features/sports/community-cloud";
+import { FaqSplit } from "@/features/sports/faq-split";
+import { GalleryMap } from "@/features/sports/gallery-map";
+import { PadelPriceCard } from "@/features/sports/padel-price-card";
+import { ReviewsChat } from "@/features/sports/reviews-chat";
+import { Section, SportBlogSection } from "@/features/sports/sport-sections";
+import { VideoCta } from "@/features/sports/video-cta";
+import { WhyPlayHere } from "@/features/sports/why-play-here";
 
-const heading = "mb-8 text-3xl font-extrabold uppercase sm:text-4xl";
-const wrap = "mx-auto w-full max-w-7xl px-4 sm:px-8";
-
-/** One layout for every sport; sections without information are left out. */
+/** Landing page shared by all non-padel sports, matching PadelLanding. */
 export function SportLanding({ sport }: { sport: SportPage }) {
+  const content = sportLandingContent[sport.slug];
+  if (!content) return null;
+
+  const faqs = sportExtras[sport.slug]?.faqs ?? [];
+  const callAction = (
+    <InfoCallButton
+      about={sport.name.toLowerCase()}
+      className="bg-stage text-stage-foreground hover:bg-stage-deep"
+    />
+  );
+
   return (
     <>
-      <PageHero
+      <Hero
         eyebrow={sport.online ? "Book online" : "Call for information"}
-        title={sport.name}
-        summary={sport.summary}
-        image={sport.image}
-        imageAlt={sport.imageAlt}
-      >
-        {sport.online && <BookButton sport={sport.slug} />}
-        <InfoCallButton />
-      </PageHero>
+        title={content.heroTitle}
+        summary={content.heroSummary}
+        poster={sport.image}
+        video=""
+        ticker={false}
+        actions={
+          <>
+            {sport.online && <BookButton sport={sport.slug} />}
+            <InfoCallButton about={sport.name.toLowerCase()} />
+          </>
+        }
+      />
 
-      {sport.facilities.length > 0 && (
-        <section className={`${wrap} py-16 sm:py-24`}>
-          <h2 className={heading}>Facilities</h2>
-          <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {sport.facilities.map((item) => (
-              <div
-                key={item.title}
-                className="reveal-up rounded-lg border bg-card p-5"
-              >
-                <dt className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
-                  {item.title}
-                </dt>
-                <dd className="mt-2 font-heading text-xl font-bold sm:text-2xl">
-                  {item.detail}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          {sport.slotTimes && (
-            <p className="mt-6 max-w-prose text-muted-foreground">
-              <strong className="text-foreground">Slot start times:</strong>{" "}
-              {sport.slotTimes}. Open for booking up to 14 days ahead.
-            </p>
-          )}
-        </section>
-      )}
+      {/* Slides over the pinned hero. */}
+      <div className="relative z-10">
+        <Section
+          tone="tint"
+          eyebrow={content.features.eyebrow}
+          title={content.features.title}
+          intro={content.features.intro}
+        >
+          <WhyPlayHere
+            left={content.features.left}
+            right={content.features.right}
+            image={content.features.image}
+            imageAlt={content.features.imageAlt}
+          />
+        </Section>
 
-      {sport.prices.length > 0 && (
-        <section className={`${wrap} pb-16 sm:pb-24`}>
-          <h2 className={heading}>Prices</h2>
-          <div className="grid items-start gap-4 lg:grid-cols-2">
-            {sport.prices.map((table) => (
-              <PriceTable key={table.title} table={table} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {sport.conditions && (
-        <section className={`${wrap} pb-16 sm:pb-24`}>
-          <h2 className={heading}>Before you swim</h2>
-          <ul className="max-w-prose list-disc space-y-2 pl-5">
-            {sport.conditions.map((condition) => (
-              <li key={condition}>{condition}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <nav
-        aria-label="Other sports"
-        className="on-stage bg-stage py-14 text-stage-foreground"
-      >
-        <div className={wrap}>
-          <h2 className="mb-6 text-xs font-semibold tracking-[0.2em] uppercase">
-            Other sports
-          </h2>
-          <ul className="flex flex-wrap gap-3">
-            {sportPages
-              .filter((other) => other.slug !== sport.slug)
-              .map((other) => (
-                <li key={other.slug}>
-                  <Link
-                    href={`/sports/${other.slug}`}
-                    className="inline-flex h-11 items-center rounded-full border border-stage-foreground/30 px-6 text-sm font-semibold hover:bg-stage-foreground/10"
-                  >
-                    {other.name}
-                  </Link>
-                </li>
+        {content.stats && content.stats.length > 0 && (
+          <section
+            aria-label={`${sport.name} at a glance`}
+            className="on-stage relative bg-stage text-stage-foreground"
+          >
+            <dl className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-12 sm:px-8 sm:py-16 lg:grid-cols-4">
+              {content.stats.map((item) => (
+                <div
+                  key={item.label}
+                  className="flex flex-col-reverse gap-2 border-l-2 border-stage-foreground/35 pl-5"
+                >
+                  <dt className="text-xs font-semibold tracking-widest text-stage-muted-foreground uppercase">
+                    {item.label}
+                  </dt>
+                  <dd className="font-heading text-5xl font-extrabold tabular-nums sm:text-6xl">
+                    <CountUp value={item.value} />
+                  </dd>
+                </div>
               ))}
-          </ul>
-        </div>
-      </nav>
+            </dl>
+          </section>
+        )}
+
+        <CommunityCloud
+          eyebrow={content.community.eyebrow}
+          title={content.community.title}
+          text={content.community.text}
+          cards={content.community.cards}
+        >
+          {sport.online ? <BookButton sport={sport.slug} /> : callAction}
+        </CommunityCloud>
+
+        <GalleryMap
+          eyebrow="Gallery"
+          title={content.gallery.title}
+          text={content.gallery.text}
+          photos={content.gallery.photos}
+        />
+
+        {sport.prices.length > 0 && content.prices && (
+          <Section
+            tone="tint"
+            eyebrow="Prices"
+            title={content.prices.title}
+            intro={content.prices.intro}
+          >
+            <div
+              className={
+                sport.prices.length === 1
+                  ? "mx-auto max-w-lg"
+                  : sport.prices.length === 2
+                    ? "mx-auto grid max-w-4xl items-stretch gap-6 lg:grid-cols-2"
+                    : "grid items-stretch gap-6 lg:grid-cols-3"
+              }
+            >
+              {sport.prices.map((table, i) => {
+                const cardMeta = content.prices?.cards[i];
+                const primaryRows = table.rows.filter(
+                  (r) => !["Locker", "Racket rental"].includes(r.label),
+                );
+                const anchorSource =
+                  primaryRows.length > 0 ? primaryRows : table.rows;
+                const ratePaths = anchorSource
+                  .map((r) => r.price)
+                  .filter((p): p is RatePath => typeof p === "string");
+                const numericPrices = anchorSource
+                  .map((r) => r.price)
+                  .filter((p): p is number => typeof p === "number");
+                const minNumeric =
+                  numericPrices.length > 0 ? Math.min(...numericPrices) : 0;
+
+                const cardOnline =
+                  sport.online && (sport.slug !== "swimming" || i === 0);
+
+                return (
+                  <PadelPriceCard
+                    key={table.title}
+                    index={i}
+                    featured={i === 0}
+                    badge={cardOnline ? "Book online" : "Enquiry only"}
+                    meta={cardMeta?.meta ?? table.rows[0]?.unit ?? "Venue rate"}
+                    title={cardMeta?.title ?? table.title}
+                    priceLabel={cardMeta?.priceLabel ?? "From"}
+                    anchorPaths={ratePaths.length > 0 ? ratePaths : undefined}
+                    anchorFixed={
+                      ratePaths.length === 0 ? minNumeric : undefined
+                    }
+                    anchorUnit={cardMeta?.anchorUnit ?? ""}
+                    summary={
+                      cardMeta?.summary ??
+                      table.note ??
+                      (cardOnline
+                        ? `Reserve ${sport.name.toLowerCase()} online up to 14 days ahead.`
+                        : "Arranged directly with our venue desk by phone.")
+                    }
+                    rows={table.rows}
+                    highlights={cardMeta?.highlights ?? []}
+                    online={cardOnline}
+                    sportSlug={sport.slug}
+                    callAbout={`${sport.name.toLowerCase()} ${table.title.toLowerCase()}`}
+                  />
+                );
+              })}
+            </div>
+
+            {sport.conditions && sport.conditions.length > 0 && (
+              <div className="mt-6 rounded-xl border bg-card p-6 text-center">
+                <h3 className="text-sm font-bold tracking-widest uppercase">
+                  Before you swim
+                </h3>
+                <ul className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+                  {sport.conditions.map((condition) => (
+                    <li key={condition}>{condition}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <p className="mt-6 rounded-xl border bg-card px-6 py-4 text-center text-sm text-pretty text-muted-foreground">
+              {content.prices.policyNote}
+            </p>
+          </Section>
+        )}
+
+        <ReviewsChat
+          title={content.reviews.title}
+          lead={content.reviews.lead}
+          items={content.reviews.items}
+        >
+          <Button
+            asChild
+            size="lg"
+            className="rounded-full bg-stage px-8 text-stage-foreground hover:bg-stage-deep"
+          >
+            <Link href="/contact">Send a review</Link>
+          </Button>
+        </ReviewsChat>
+
+        {faqs.length > 0 && (
+          <FaqSplit faqs={faqs} caption="Answers before you ask">
+            {sport.online ? <BookButton sport={sport.slug} /> : callAction}
+          </FaqSplit>
+        )}
+
+        <VideoCta
+          title={content.videoCta.title}
+          text={content.videoCta.text}
+          video={siteConfig.heroVideo}
+          poster={sport.image ?? "/media/venue-night.webp"}
+          tagLeft={`Open ${siteConfig.hours}`}
+          tagRight="Bashundhara, Dhaka"
+        >
+          {sport.online && <BookButton sport={sport.slug} />}
+          <InfoCallButton about={sport.name.toLowerCase()} />
+        </VideoCta>
+
+        <SportBlogSection />
+      </div>
     </>
   );
 }

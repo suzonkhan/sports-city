@@ -2,9 +2,15 @@
  * Optional gear, in whole BDT per booking, from docs/BUSINESS_RULES.md. Padel
  * rackets are rented by number, so they are a rate of their own.
  */
-import type { BookableSportId } from "@/data/units";
+import type { BookableSportId, Unit } from "@/data/units";
 
-export type AddOn = { id: string; name: string; price: number };
+export type AddOn = {
+  id: string;
+  name: string;
+  price: number;
+  /** When set, only offered for units in these areas. */
+  areas?: NonNullable<Unit["area"]>[];
+};
 
 export const addOns: Record<BookableSportId, AddOn[]> = {
   futsal: [
@@ -27,5 +33,14 @@ export const addOns: Record<BookableSportId, AddOn[]> = {
   squash: [
     { id: "squash-rackets", name: "Pair of rackets", price: 300 },
     { id: "squash-balls", name: "Pair of squash balls", price: 250 },
+  ],
+  swimming: [{ id: "swimming-locker", name: "Locker", price: 100 }],
+  cricket: [
+    {
+      id: "cricket-bowling-machine",
+      name: "Bowling machine",
+      price: 4500,
+      areas: ["indoor"],
+    },
   ],
 };

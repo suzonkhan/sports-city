@@ -103,6 +103,27 @@ export const padelTestimonials: Testimonial[] = [
     name: "Sample Player D",
     role: "Weekend player",
   },
+  {
+    quote: "Booked the 9:30 slot after work. Lights on, court clean, no wait.",
+    name: "Sample Player E",
+    role: "After-work regular",
+  },
+  {
+    quote: "Our group of eight rotated through two courts and nobody sat out.",
+    name: "Sample Player F",
+    role: "Friends group",
+  },
+  {
+    quote:
+      "My serve finally clicked after the academy block. Worth every class.",
+    name: "Sample Player G",
+    role: "Academy student",
+  },
+  {
+    quote: "Rescheduled online the night before. Took ten seconds.",
+    name: "Sample Player H",
+    role: "Weekly regular",
+  },
 ];
 
 export type PadelEvent = {
@@ -133,5 +154,65 @@ export const padelEvents: PadelEvent[] = [
     date: "2027-01-08",
     time: "9:30 AM",
     detail: "A one-day mixed doubles knockout on the indoor courts.",
+  },
+];
+
+export type Coach = { name: string; role: string; focus: string };
+
+/** Sample coaches: invented names, not real staff. */
+export const padelCoaches: Coach[] = [
+  {
+    name: "Sample Coach A",
+    role: "Head coach",
+    focus: "Footwork, wall play and match tactics for club players.",
+  },
+  {
+    name: "Sample Coach B",
+    role: "Beginner coach",
+    focus: "First rackets, safe basics and your first rally.",
+  },
+  {
+    name: "Sample Coach C",
+    role: "Academy coach",
+    focus: "Weekly structured classes for juniors and adults.",
+  },
+];
+
+export type Faq = { question: string; answer: string };
+
+export const padelFaqs: Faq[] = [
+  {
+    question: "How far ahead can I book a court?",
+    answer: "Up to 14 days ahead, in 90-minute slots, on this website.",
+  },
+  {
+    question: "Do I need my own racket?",
+    answer:
+      "No. Rackets are for rent, per racket, per slot, and can be added at checkout.",
+  },
+  {
+    question: "Can I change my booking?",
+    answer:
+      "Yes. A court booking can be rescheduled online once, up to 24 hours before the start time.",
+  },
+  {
+    question: "Indoor or outdoor, which should I pick?",
+    answer:
+      "Both are double courts. Indoor is out of the weather; outdoor is open-air and priced differently.",
+  },
+  {
+    question: "How do I arrange coaching or the academy?",
+    answer:
+      "Call us. Coaching and academy places are arranged by phone, not online.",
+  },
+  {
+    question: "How long is my slot held while I pay?",
+    answer:
+      "For 10 minutes. After that it is released and someone else can book it.",
+  },
+  {
+    question: "Do you take beginners?",
+    answer:
+      "Always. Ask about our beginner clinics and a coached first session.",
   },
 ];

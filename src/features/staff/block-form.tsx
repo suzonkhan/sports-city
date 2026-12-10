@@ -104,7 +104,7 @@ export function BlockForm({ today }: { today: string }) {
         </label>
       ))}
       <label className="block text-sm font-semibold">
-        Reason, staff only
+        Reason, admin only
         <input {...form.register("reason")} className={field} />
       </label>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-3">

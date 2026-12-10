@@ -5,6 +5,7 @@
 import { randomUUID } from "node:crypto";
 
 import type { BookingStore, SlotRef } from "@/data/booking-store";
+import { seedBallBoys, slotKey } from "@/data/ball-boys";
 import type { Rates } from "@/data/rates";
 import type { StaffRole } from "@/data/staff";
 import { bookableSports, units, type BookableSportId } from "@/data/units";
@@ -16,7 +17,12 @@ import {
   startsAt,
   venueClock,
 } from "@/features/booking/rules";
-import { activeBookings, findUnit, isTaken } from "@/features/booking/service";
+import {
+  activeBookings,
+  clash,
+  findUnit,
+  isTaken,
+} from "@/features/booking/service";
 import { isSellable } from "@/features/staff/service";
 
 export type Done = { ok: true } | { ok: false; error: string };
@@ -66,6 +72,7 @@ export function addBlock(
     reason: string;
   },
   now: Date,
+  by?: string,
 ): Done {
   const { date, from, to } = request;
   const sport = bookableSports.find((item) => item.id === request.sport);
@@ -102,6 +109,8 @@ export function addBlock(
     from,
     to,
     reason: request.reason,
+    by,
+    at: now.getTime(),
   });
   return done;
 }
@@ -175,6 +184,53 @@ export function adminMove(
     return fail("That slot is not free.");
   }
   Object.assign(booking, { unitId, date, start });
+  return done;
+}
+
+/**
+ * Puts a ball boy on a booked slot that has not finished, or takes one off
+ * (`ballBoyId` empty). One ball boy cannot be on two overlapping slots.
+ */
+export function assignBallBoy(
+  store: BookingStore,
+  request: SlotRef & { ballBoyId: string },
+  now: Date,
+): Done {
+  const unit = findUnit(request.unitId);
+  if (!unit || !slotStarts(unit.sport).includes(request.start)) {
+    return fail("That slot does not exist.");
+  }
+  const { unitId, date, start } = request;
+  const end = start + slotMinutes(unit.sport);
+  if (startsAt(date, end) <= now.getTime()) {
+    return fail("That time has passed.");
+  }
+  const key = slotKey({ unitId, date, start });
+  if (!request.ballBoyId) {
+    store.ballBoyAssignments.delete(key);
+    return done;
+  }
+  const booked =
+    activeBookings(store).some((b) =>
+      clash({ unitId, date, start }, unit, b),
+    ) || unit.resources.some((r) => store.sampleTaken(r, date, start));
+  if (!booked) return fail("Only a booked slot needs a ball boy.");
+  if (!store.ballBoys?.length) {
+    store.ballBoys = structuredClone(seedBallBoys);
+  }
+  const boy = store.ballBoys.find((item) => item.id === request.ballBoyId);
+  if (!boy || !boy.active) return fail("That ball boy was not found.");
+  for (const [other, boyId] of store.ballBoyAssignments) {
+    if (boyId !== boy.id || other === key) continue;
+    const [otherUnitId, otherDate, otherStart] = other.split("|");
+    const otherUnit = findUnit(otherUnitId);
+    if (!otherUnit || otherDate !== date) continue;
+    const from = Number(otherStart);
+    if (from < end && start < from + slotMinutes(otherUnit.sport)) {
+      return fail(`${boy.name} is already on another court at that time.`);
+    }
+  }
+  store.ballBoyAssignments.set(key, boy.id);
   return done;
 }
 

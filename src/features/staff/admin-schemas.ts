@@ -45,6 +45,14 @@ export const move = z.object({
   start: minutes,
 });
 
+export const ballBoy = z.object({
+  unitId: z.string().max(40),
+  date,
+  start: minutes,
+  /** Empty to take the ball boy off. */
+  ballBoyId: z.string().max(40),
+});
+
 export const rates = z.object({
   futsal: price,
   footballDay: price,
@@ -53,6 +61,11 @@ export const rates = z.object({
   padelOutdoor: price,
   badminton: price,
   squash: price,
+  swimming: price,
+  cricketIndoor: price,
+  cricketOutdoor: price,
+  cricketConcrete: price,
+  cricketField: price,
   basketballFull: bands,
   basketballHalf: bands,
   racket: price,

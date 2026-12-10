@@ -4,39 +4,46 @@ Source: the venue's "Multi Sports Doc" (a scanned overview, price list, flyers a
 
 ## Facilities
 
-| Sport                 | Units                                         | Bookable online  |
-| --------------------- | --------------------------------------------- | ---------------- |
-| Futsal                | 6 fields (4 main zone, 2 South Zone)          | Yes              |
-| Football 11-a-side    | 2 floodlit fields (South Zone)                | Yes              |
-| Padel indoor          | 12 double courts                              | Yes              |
-| Padel outdoor         | 16 double courts                              | Yes              |
-| Padel single          | 2 outdoor courts, no price given              | No **(assumed)** |
-| Badminton             | 12 indoor courts **(handwritten correction)** | Yes              |
-| Basketball            | 1 indoor court, full or two halves            | Yes              |
-| Squash                | 3 courts                                      | Yes              |
-| Swimming and wellness | 1 pool, 3 jacuzzis, 1 sauna, 1 steam room     | No, enquiry      |
+| Sport                 | Units                                                    | Bookable online                                               |
+| --------------------- | -------------------------------------------------------- | ------------------------------------------------------------- |
+| Futsal                | 6 fields (4 main zone, 2 South Zone)                     | Yes                                                           |
+| Football 11-a-side    | 2 floodlit fields (South Zone)                           | Yes                                                           |
+| Padel indoor          | 12 double courts                                         | Yes                                                           |
+| Padel outdoor         | 16 double courts                                         | Yes                                                           |
+| Padel single          | 2 outdoor courts, no price given                         | No **(assumed)**                                              |
+| Badminton             | 12 indoor courts **(handwritten correction)**            | Yes                                                           |
+| Basketball            | 1 indoor court, full or two halves                       | Yes                                                           |
+| Squash                | 3 courts                                                 | Yes                                                           |
+| Swimming and wellness | 1 pool, 3 jacuzzis, 1 sauna, 1 steam room                | Yes (1 h pass)**(proposed)**; membership & academy by enquiry |
+| Cricket               | 7 indoor nets, 10 outdoor nets, 3 concrete nets, 1 field | Yes                                                           |
 
-Cricket and boxing appear in the venue's video but not in its price document. On 2026-12-08 the owner asked for them to be named on the website as enquiry only: no facts, prices or booking.
+Boxing appears in the venue's video but not in its price document. On 2026-12-08 the owner asked for it to be named on the website as enquiry only: no facts, prices or booking. On 2026-12-10, Swimming (1 h pool pass) and Cricket (7 indoor nets, 10 outdoor nets, 3 concrete nets at 1 h slots, plus 1 full-day field) were added to online booking.
 
 ## Slots
 
 - Open 8:00 AM to 11:00 PM daily. Slots are fixed and back to back from 8:00 AM.
 - 1.5 h (futsal, padel): 8:00, 9:30, 11:00, 12:30, 14:00, 15:30, 17:00, 18:30, 20:00, 21:30.
 - 2.5 h (football): 8:00, 10:30, 13:00, 15:30, 18:00, 20:30.
-- 1 h (badminton, basketball, squash): hourly, 8:00 to 22:00.
+- 1 h (badminton, basketball, squash, swimming, cricket nets): hourly, 8:00 to 22:00.
+- Full day (cricket field): 8:00 AM to 11:00 PM.
 - Peak is 5:00 PM to 11:00 PM; off-peak 8:00 AM to 5:00 PM.
 
 ## Court and field prices (BDT per slot)
 
-| Facility                                   | Slot  | Price  |
-| ------------------------------------------ | ----- | ------ |
-| Futsal field                               | 1.5 h | 5,000  |
-| Football with floodlight **(proposed)**    | 2.5 h | 25,000 |
-| Football without floodlight **(proposed)** | 2.5 h | 20,000 |
-| Padel indoor                               | 1.5 h | 8,000  |
-| Padel outdoor                              | 1.5 h | 5,000  |
-| Badminton                                  | 1 h   | 2,000  |
-| Squash                                     | 1 h   | 2,000  |
+| Facility                                       | Slot  | Price  |
+| ---------------------------------------------- | ----- | ------ |
+| Futsal field                                   | 1.5 h | 5,000  |
+| Football with floodlight **(proposed)**        | 2.5 h | 25,000 |
+| Football without floodlight **(proposed)**     | 2.5 h | 20,000 |
+| Padel indoor                                   | 1.5 h | 8,000  |
+| Padel outdoor                                  | 1.5 h | 5,000  |
+| Badminton                                      | 1 h   | 2,000  |
+| Squash                                         | 1 h   | 2,000  |
+| Swimming (1 h pool pass, adult) **(proposed)** | 1 h   | 800    |
+| Cricket indoor net                             | 1 h   | 3,500  |
+| Cricket outdoor net                            | 1 h   | 3,000  |
+| Cricket concrete net                           | 1 h   | 2,000  |
+| Cricket field                                  | Day   | 70,000 |
 
 Football uses the floodlit price from the 15:30 slot onward **(assumed)**.
 
@@ -54,19 +61,21 @@ Add-on: padel racket rental 250 per racket per 1.5 h slot.
 
 Optional gear, per booking, each at most once. The owner asked for add-ons on 2026-12-09; every item and price below is **(proposed)**:
 
-| Sport      | Add-on                    | Price |
-| ---------- | ------------------------- | ----- |
-| Futsal     | Match ball                | 300   |
-| Futsal     | Bibs for two teams        | 200   |
-| Football   | Match ball                | 300   |
-| Football   | Bibs for two teams        | 400   |
-| Padel      | Can of 3 balls            | 450   |
-| Badminton  | Pair of rackets           | 200   |
-| Badminton  | Tube of shuttlecocks      | 600   |
-| Basketball | Indoor match ball         | 250   |
-| Basketball | Shot clock and scoreboard | 400   |
-| Squash     | Pair of rackets           | 300   |
-| Squash     | Pair of squash balls      | 250   |
+| Sport                | Add-on                    | Price |
+| -------------------- | ------------------------- | ----- |
+| Futsal               | Match ball                | 300   |
+| Futsal               | Bibs for two teams        | 200   |
+| Football             | Match ball                | 300   |
+| Football             | Bibs for two teams        | 400   |
+| Padel                | Can of 3 balls            | 450   |
+| Badminton            | Pair of rackets           | 200   |
+| Badminton            | Tube of shuttlecocks      | 600   |
+| Basketball           | Indoor match ball         | 250   |
+| Basketball           | Shot clock and scoreboard | 400   |
+| Squash               | Pair of rackets           | 300   |
+| Squash               | Pair of squash balls      | 250   |
+| Swimming             | Locker                    | 100   |
+| Cricket (indoor net) | Bowling machine (1 h)     | 4,500 |
 
 Promo code `ARENA10` **(proposed)**: 10% off the court price only, rounded down to whole BDT, one code per booking, no expiry or usage limit.
 
@@ -78,6 +87,8 @@ Promo code `ARENA10` **(proposed)**: 10% off the court price only, rounded down 
 - Online bookings are paid in full online and confirmed only when paid.
 - Staff book walk-in customers with cash (owner confirmed 2026-12-09); the booking records which staff member took it.
 - Staff may sell a walk-in slot until it ends **(assumed)**.
+- The admin schedule shows four statuses only: Free, Booked, Paying (a live hold) and Blocked. A finished slot keeps its status, is dimmed, opens for reading and cannot be booked or blocked **(assumed)**.
+- An admin can book a free slot for a customer, block it with a reason, and staff (admin or front desk) can assign one ball boy to a booked slot that has not finished. One ball boy cannot be on two overlapping slots **(assumed)**. Ball boys are invented sample data.
 - A walk-in can add gear and rackets, but not the promo code **(assumed)**.
 - A walk-in booking shows in My bookings for its mobile number and can be rescheduled like any other **(assumed)**.
 - One unit cannot have two bookings, holds or blocks that overlap.

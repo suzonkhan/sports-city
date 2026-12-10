@@ -60,7 +60,7 @@ export const swimmingWalkIn: PriceTable = {
   title: "Walk-in swimming",
   rows: [
     { label: "Kids", unit: "1 hour", price: 500 },
-    { label: "Adult", unit: "1 hour", price: 800 },
+    { label: "Adult", unit: "1 hour", price: "swimming" },
     { label: "Family pass: 2 parents, 2 kids", unit: "1 hour", price: 2000 },
     { label: "Locker", unit: "Visit", price: 100 },
   ],
@@ -199,8 +199,8 @@ export const sportPages: SportPage[] = [
   {
     slug: "badminton",
     name: "Badminton",
-    image: "/media/indoor-hall.webp",
-    imageAlt: "The indoor hall with its seating",
+    image: "/media/badminton-court.jpg",
+    imageAlt: "A feather shuttlecock resting on a green badminton court",
     summary: "Twelve indoor courts, booked by the hour.",
     online: true,
     facilities: [
@@ -309,14 +309,15 @@ export const sportPages: SportPage[] = [
     image: "/media/pool.webp",
     imageAlt: "The indoor swimming pool with marked lanes",
     summary:
-      "A pool with jacuzzis, sauna and steam room, plus a swimming academy.",
-    online: false,
+      "One-hour pool slots booked online, plus jacuzzis, sauna, steam room and a swimming academy.",
+    online: true,
     facilities: [
       { title: "Pool", detail: "1" },
       { title: "Jacuzzis", detail: "3" },
       { title: "Sauna", detail: "1" },
       { title: "Steam room", detail: "1" },
     ],
+    slotTimes: hourly,
     prices: [swimmingWalkIn, membership, swimmingAcademy],
     conditions: [
       "Silicone cap and goggles are required.",
@@ -329,14 +330,45 @@ export const sportPages: SportPage[] = [
   {
     slug: "cricket",
     name: "Cricket",
-    summary: "Cricket is played at the venue. Call us for details.",
-    online: false,
-    facilities: [],
-    prices: [],
+    image: "/media/cricket-field.jpg",
+    imageAlt: "Wooden cricket stumps set on the pitch",
+    summary:
+      "7 indoor nets, 10 outdoor nets, 3 concrete nets (1-hour slots) and 1 full-day cricket field.",
+    online: true,
+    facilities: [
+      { title: "Indoor nets", detail: "7 (bowling machine optional)" },
+      { title: "Outdoor nets", detail: "10" },
+      { title: "Concrete nets", detail: "3" },
+      { title: "Cricket field", detail: "1 (full day)" },
+    ],
+    slotTimes: `${hourly}; Cricket field full day (8:00 AM to 11:00 PM)`,
+    prices: [
+      {
+        title: "Cricket net hire",
+        rows: [
+          { label: "Indoor net", unit: "1 hour", price: "cricketIndoor" },
+          { label: "Outdoor net", unit: "1 hour", price: "cricketOutdoor" },
+          { label: "Concrete net", unit: "1 hour", price: "cricketConcrete" },
+          {
+            label: "Bowling machine (indoor net)",
+            unit: "1 hour",
+            price: 4500,
+          },
+        ],
+      },
+      {
+        title: "Cricket field hire",
+        rows: [
+          { label: "Cricket field", unit: "Full day", price: "cricketField" },
+        ],
+      },
+    ],
   },
   {
     slug: "boxing",
     name: "Boxing",
+    image: "/media/boxing-hero.jpg",
+    imageAlt: "Black leather boxing gloves resting on the canvas",
     summary: "Boxing takes place at the venue. Call us for details.",
     online: false,
     facilities: [],

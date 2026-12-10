@@ -26,14 +26,14 @@ function Names({ copy = false }: { copy?: boolean }) {
           <span className="font-heading text-2xl font-extrabold tracking-tight whitespace-nowrap text-stage-foreground/80 uppercase sm:text-4xl">
             {name}
             {enquire && (
-              <span className="ml-2 align-top text-[0.65rem] font-semibold tracking-widest text-electric-bright">
+              <span className="ml-2 align-top text-[0.65rem] font-semibold tracking-widest text-stage-muted-foreground">
                 Enquire
               </span>
             )}
           </span>
           <span
             aria-hidden="true"
-            className="size-1.5 rounded-full bg-electric-bright"
+            className="size-1.5 rounded-full bg-stage-foreground/40"
           />
         </li>
       ))}
@@ -44,7 +44,6 @@ function Names({ copy = false }: { copy?: boolean }) {
 export function SportsTicker({ paused }: { paused: boolean }) {
   return (
     <div className="relative border-t border-stage-foreground/15 py-5">
-      <p className="mb-3 text-center text-sm font-semibold">Played here</p>
       <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] motion-reduce:[mask-image:none]">
         <div
           className="ticker-track flex w-max motion-reduce:w-full motion-reduce:animate-none"

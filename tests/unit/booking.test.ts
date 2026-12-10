@@ -410,4 +410,51 @@ describe("add-ons and promo codes", () => {
     expect(booking.addOns).toEqual(["padel-balls"]);
     expect(booking.total).toBe(7900);
   });
+
+  it("supports swimming and cricket bookings (including indoor bowling machine and full-day field)", () => {
+    expect(slotStarts("swimming")).toHaveLength(15);
+    expect(slotStarts("cricket")).toHaveLength(15);
+
+    const swim = pay({
+      unitId: "swimming-1",
+      date: "2026-12-10",
+      start: 10 * 60,
+      rackets: 0,
+      addOns: ["swimming-locker"],
+    });
+    expect(swim.booking.total).toBe(900);
+
+    const indoorCricket = pay({
+      unitId: "cricket-in-1",
+      date: "2026-12-10",
+      start: 16 * 60,
+      rackets: 0,
+      addOns: ["cricket-bowling-machine"],
+    });
+    expect(indoorCricket.booking.total).toBe(8000);
+
+    // Bowling machine is only offered on indoor nets.
+    const badOutdoor = createHold(
+      indoorCricket.store,
+      {
+        unitId: "cricket-out-1",
+        date: "2026-12-10",
+        start: 16 * 60,
+        rackets: 0,
+        addOns: ["cricket-bowling-machine"],
+      },
+      "other",
+      now,
+    );
+    expect(badOutdoor.ok).toBe(false);
+
+    const field = pay({
+      unitId: "cricket-field-1",
+      date: "2026-12-10",
+      start: 8 * 60,
+      rackets: 0,
+      addOns: [],
+    });
+    expect(field.booking.total).toBe(70000);
+  });
 });

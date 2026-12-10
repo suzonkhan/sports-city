@@ -1,21 +1,24 @@
 /** Input shapes, checked in the browser for help and on the server for real. */
 import { z } from "zod";
 
+import { bookableSports } from "@/data/units";
 import { MAX_RACKETS } from "@/features/booking/rules";
+
+const bdPhone = z
+  .string()
+  .transform((value) => value.replace(/[\s-]/g, "").replace(/^\+?88/, ""))
+  .pipe(
+    z
+      .string()
+      .regex(
+        /^01[3-9]\d{8}$/,
+        "Enter a Bangladeshi mobile number, 11 digits starting 01.",
+      ),
+  );
 
 export const detailsSchema = z.object({
   name: z.string().trim().min(2, "Enter your name.").max(60, "Too long."),
-  phone: z
-    .string()
-    .transform((value) => value.replace(/[\s-]/g, "").replace(/^\+?88/, ""))
-    .pipe(
-      z
-        .string()
-        .regex(
-          /^01[3-9]\d{8}$/,
-          "Enter a Bangladeshi mobile number, 11 digits starting 01.",
-        ),
-    ),
+  phone: bdPhone,
 });
 
 export const codeSchema = z.object({
@@ -46,3 +49,39 @@ export const promoSchema = z.object({
 export const idSchema = z.uuid();
 
 export const amountSchema = z.int().min(0);
+
+const sportIds = bookableSports.map((s) => s.id) as [
+  (typeof bookableSports)[number]["id"],
+  ...(typeof bookableSports)[number]["id"][],
+];
+
+export const profileSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name.").max(60, "Too long."),
+  email: z
+    .string()
+    .trim()
+    .max(100, "Email is too long.")
+    .refine(
+      (val) => val === "" || z.email().safeParse(val).success,
+      "Enter a valid email address.",
+    ),
+  preferredSport: z.enum(["", ...sportIds]),
+  skillLevel: z.enum(["", "Recreational", "Club", "Competitive"]),
+  handedness: z.enum(["", "Right-handed", "Left-handed"]),
+  emergencyContactName: z.string().trim().max(60, "Too long."),
+  emergencyContactPhone: z
+    .string()
+    .transform((value) => value.replace(/[\s-]/g, "").replace(/^\+?88/, ""))
+    .refine(
+      (value) => value === "" || /^01[3-9]\d{8}$/.test(value),
+      "Enter an 11-digit mobile number starting 01, or leave blank.",
+    ),
+  smsReminders: z.boolean(),
+  emailReceipts: z.boolean(),
+  courtSideNotes: z
+    .string()
+    .trim()
+    .max(240, "Keep notes under 240 characters."),
+});
+
+export type ProfileFormValues = z.infer<typeof profileSchema>;

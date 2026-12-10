@@ -25,9 +25,9 @@ import {
   MAX_RACKETS,
   racketPrice,
   rescheduleBlock,
-  slotMinutes,
   slotPrice,
-  slotStarts,
+  unitSlotMinutes,
+  unitSlotStarts,
 } from "@/features/booking/rules";
 
 export const findUnit = (id: string) => units.find((unit) => unit.id === id);
@@ -37,8 +37,8 @@ export function clash(slot: SlotRef, unit: Unit, other: SlotRef) {
   return (
     slot.date === other.date &&
     unit.resources.some((r) => otherUnit.resources.includes(r)) &&
-    slot.start < other.start + slotMinutes(otherUnit.sport) &&
-    other.start < slot.start + slotMinutes(unit.sport)
+    slot.start < other.start + unitSlotMinutes(otherUnit) &&
+    other.start < slot.start + unitSlotMinutes(unit)
   );
 }
 
@@ -62,9 +62,11 @@ export function offSale(venue: Venue, slot: SlotRef, unit: Unit) {
       item.date === slot.date &&
       shares(item.resources, unit.resources) &&
       slot.start < item.to &&
-      item.from < slot.start + slotMinutes(unit.sport),
+      item.from < slot.start + unitSlotMinutes(unit),
   );
-  return block && { closed: false as const, reason: block.reason };
+  return (
+    block && { closed: false as const, reason: block.reason, id: block.id }
+  );
 }
 
 /** A visitor's own hold does not count against them: choosing again moves it. */
@@ -99,7 +101,13 @@ export type SlotOffer = {
   /** The time the booking being moved already has. */
   current?: boolean;
 };
-export type UnitOffer = { id: string; name: string; slots: SlotOffer[] };
+export type UnitOffer = {
+  id: string;
+  name: string;
+  area?: Unit["area"];
+  slotMinutes: number;
+  slots: SlotOffer[];
+};
 
 const sameSlot = (a: SlotRef, b: SlotRef) =>
   a.unitId === b.unitId && a.date === b.date && a.start === b.start;
@@ -117,9 +125,6 @@ export function availability(
   now: Date,
 ): UnitOffer[] {
   const { moving } = query;
-  const starts = slotStarts(query.sport).filter((start) =>
-    isBookableTime(query.date, start, now),
-  );
   return units
     .filter(
       (unit) =>
@@ -127,21 +132,29 @@ export function availability(
         (!query.area || unit.area === query.area) &&
         !isClosed(store.venue, unit),
     )
-    .map((unit) => ({
-      id: unit.id,
-      name: unit.name,
-      slots: starts.map((start) => {
-        const slot = { unitId: unit.id, date: query.date, start };
-        const current = moving ? sameSlot(slot, moving) : false;
-        return {
-          start,
-          price: slotPrice(unit, query.date, start, store.venue),
-          current,
-          taken:
-            current || isTaken(store, slot, visitorId, now, moving?.reference),
-        };
-      }),
-    }));
+    .map((unit) => {
+      const starts = unitSlotStarts(unit).filter((start) =>
+        isBookableTime(query.date, start, now),
+      );
+      return {
+        id: unit.id,
+        name: unit.name,
+        area: unit.area,
+        slotMinutes: unitSlotMinutes(unit),
+        slots: starts.map((start) => {
+          const slot = { unitId: unit.id, date: query.date, start };
+          const current = moving ? sameSlot(slot, moving) : false;
+          return {
+            start,
+            price: slotPrice(unit, query.date, start, store.venue),
+            current,
+            taken:
+              current ||
+              isTaken(store, slot, visitorId, now, moving?.reference),
+          };
+        }),
+      };
+    });
 }
 
 export type Failure = { ok: false; error: string };
@@ -194,7 +207,7 @@ export function createHold(
   now: Date,
 ): { ok: true; hold: Hold } | Failure {
   const unit = findUnit(request.unitId);
-  if (!unit || !slotStarts(unit.sport).includes(request.start)) {
+  if (!unit || !unitSlotStarts(unit).includes(request.start)) {
     return fail("That slot does not exist.");
   }
   if (!isBookableTime(request.date, request.start, now)) {
@@ -218,7 +231,7 @@ export function createHold(
     return fail(`Choose up to ${MAX_RACKETS} rackets.`);
   }
   const addOns = moving?.addOns ?? [...new Set(request.addOns)];
-  if (chosenAddOns(unit.sport, addOns).length !== addOns.length) {
+  if (chosenAddOns(unit.sport, addOns, unit.area).length !== addOns.length) {
     return fail("That add-on is not offered for this sport.");
   }
   const promo = moving
@@ -270,7 +283,7 @@ export function quote(pricing: Pricing, slot: SlotRef & Extras) {
   const unit = findUnit(slot.unitId)!;
   const court = slotPrice(unit, slot.date, slot.start, pricing);
   const rackets = racketPrice(unit, slot.rackets, pricing);
-  const addOns = chosenAddOns(unit.sport, slot.addOns);
+  const addOns = chosenAddOns(unit.sport, slot.addOns, unit.area);
   const gear = addOns.reduce((sum, item) => sum + item.price, 0);
   const discount = discountOn(court, promoPercent(slot.promo));
   const total = court + rackets + gear - discount;

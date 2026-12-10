@@ -19,7 +19,7 @@ export function HolidayForm({ today }: { today: string }) {
   return (
     <form
       noValidate
-      className="flex flex-wrap items-end gap-3"
+      className="space-y-3"
       onSubmit={form.handleSubmit(async (values) => {
         const result = await addHoliday(values);
         if ("error" in result) {
@@ -27,18 +27,20 @@ export function HolidayForm({ today }: { today: string }) {
         } else form.reset();
       })}
     >
-      <label className="block text-sm font-semibold">
-        Holiday date
-        <input
-          {...form.register("date")}
-          type="date"
-          min={today}
-          className={field}
-        />
-      </label>
-      <Button type="submit" disabled={isSubmitting}>
-        Add holiday
-      </Button>
+      <div className="flex items-end gap-2">
+        <label className="block min-w-0 flex-1 text-sm font-semibold">
+          Holiday date
+          <input
+            {...form.register("date")}
+            type="date"
+            min={today}
+            className="mt-1 h-9 w-full rounded-sm border border-admin-line bg-admin-surface px-3 text-sm text-admin-ink"
+          />
+        </label>
+        <Button type="submit" size="sm" disabled={isSubmitting} className="h-9">
+          Add holiday
+        </Button>
+      </div>
       {problem && (
         <p role="alert" className="text-sm text-destructive">
           {problem}

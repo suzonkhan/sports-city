@@ -15,7 +15,7 @@ function subscribe(onChange: () => void) {
 }
 
 const topLink =
-  "flex items-center gap-1 rounded-sm underline-offset-8 hover:underline";
+  "flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors duration-200 hover:bg-stage-foreground/10";
 
 /** Clear over the hero; a liquid glass capsule once the page moves. */
 export function SiteHeader() {
@@ -104,10 +104,16 @@ export function SiteHeader() {
             <Logo variant="compact" onDark className="h-11 w-auto" />
           </Link>
 
-          <nav aria-label="Main" className="relative max-lg:hidden">
-            <ul className="flex gap-6 text-sm font-semibold">
+          <nav
+            aria-label="Main"
+            className="relative flex h-full items-center max-lg:hidden"
+          >
+            <ul className="flex h-full items-center gap-1 text-sm font-semibold">
               {mainMenu.map((item) => (
-                <li key={item.label}>
+                <li
+                  key={item.label}
+                  className="relative flex h-full items-center"
+                >
                   {item.groups ? (
                     <>
                       <button
@@ -117,13 +123,17 @@ export function SiteHeader() {
                         onClick={() =>
                           setMenu(menu === item.label ? null : item.label)
                         }
-                        className={topLink}
+                        className={cn(
+                          topLink,
+                          menu === item.label &&
+                            "bg-stage-foreground/15 text-stage-foreground",
+                        )}
                       >
                         {item.label}
                         <ChevronDown
                           aria-hidden="true"
                           className={cn(
-                            "size-4 transition-transform",
+                            "size-4 transition-transform duration-200",
                             menu === item.label && "rotate-180",
                           )}
                         />
@@ -131,21 +141,33 @@ export function SiteHeader() {
                       <div
                         id={`menu-${item.label}`}
                         hidden={menu !== item.label}
-                        className="absolute top-full left-1/2 mt-5 -translate-x-1/2 rounded-3xl border border-stage-foreground/15 bg-stage p-6 shadow-2xl"
+                        className={cn(
+                          "absolute top-full mt-2 rounded-2xl border border-stage-foreground/15 bg-stage/95 p-5 shadow-2xl backdrop-blur-xl",
+                          item.groups.length > 1
+                            ? "left-0 min-w-[34rem]"
+                            : "left-1/2 w-64 -translate-x-1/2",
+                        )}
                       >
-                        <div className="flex gap-10 whitespace-nowrap">
+                        <div
+                          className={cn(
+                            "grid gap-5",
+                            item.groups.length > 1
+                              ? "grid-cols-4"
+                              : "grid-cols-1",
+                          )}
+                        >
                           {item.groups.map((group) => (
                             <div key={group.title}>
-                              <p className="mb-3 text-xs tracking-[0.2em] text-electric-bright uppercase">
+                              <p className="mb-2 px-2.5 text-[11px] font-bold tracking-[0.2em] text-stage-muted-foreground uppercase">
                                 {group.title}
                               </p>
-                              <ul className="space-y-1">
+                              <ul className="space-y-0.5">
                                 {group.links.map((link) => (
                                   <li key={link.href}>
                                     <Link
                                       href={link.href}
                                       onClick={closeAll}
-                                      className="block rounded-lg py-1.5 underline-offset-4 hover:underline"
+                                      className="block rounded-lg px-2.5 py-1.5 text-sm font-medium whitespace-nowrap text-stage-foreground transition-colors duration-200 hover:bg-stage-foreground/10"
                                     >
                                       {link.label}
                                     </Link>
@@ -155,6 +177,18 @@ export function SiteHeader() {
                             </div>
                           ))}
                         </div>
+                        {item.groups.length > 1 && (
+                          <div className="mt-4 flex items-center justify-between border-t border-stage-foreground/10 pt-3 text-xs text-stage-muted-foreground">
+                            <span>All sports at ABG Sports City</span>
+                            <Link
+                              href="/book"
+                              onClick={closeAll}
+                              className="font-semibold text-stage-foreground underline-offset-4 hover:underline"
+                            >
+                              Book a court online
+                            </Link>
+                          </div>
+                        )}
                       </div>
                     </>
                   ) : (

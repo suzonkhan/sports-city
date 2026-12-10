@@ -39,8 +39,14 @@ export const sports = [
   {
     id: "swimming",
     name: "Swimming & wellness",
-    bookable: false,
+    bookable: true,
     badge: "bg-sport-swimming-bg text-sport-swimming",
+  },
+  {
+    id: "cricket",
+    name: "Cricket",
+    bookable: true,
+    badge: "bg-sport-cricket-bg text-sport-cricket",
   },
 ] as const;
 
@@ -48,6 +54,6 @@ export const sports = [
  * Played at the venue but missing from the price document, so they are named
  * on the website as enquiry only.
  */
-export const enquiryOnlySports = ["Cricket", "Boxing"] as const;
+export const enquiryOnlySports = ["Boxing"] as const;
 
 export type SportId = (typeof sports)[number]["id"];

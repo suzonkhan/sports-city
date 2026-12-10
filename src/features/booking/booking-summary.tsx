@@ -1,6 +1,10 @@
 import type { Extras, Pricing, SlotRef } from "@/data/booking-store";
 import { bookableSports } from "@/data/units";
-import { formatDay, formatSlot } from "@/features/booking/rules";
+import {
+  formatDay,
+  formatSlot,
+  unitSlotMinutes,
+} from "@/features/booking/rules";
 import { quote } from "@/features/booking/service";
 import { formatBdt } from "@/lib/format";
 
@@ -28,7 +32,7 @@ export function BookingSummary({
     ["Sport", sport.name],
     ["Court", unit.name],
     ["Day", formatDay(slot.date)],
-    ["Time", formatSlot(unit.sport, slot.start)],
+    ["Time", formatSlot(unit.sport, slot.start, unitSlotMinutes(unit))],
     ["Court hire", formatBdt(court)],
     ...(rackets ? [[`Rackets × ${slot.rackets}`, formatBdt(rackets)]] : []),
     ...addOns.map((item) => [item.name, formatBdt(item.price)]),

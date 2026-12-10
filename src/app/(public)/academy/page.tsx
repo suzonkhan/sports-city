@@ -56,6 +56,26 @@ export default function AcademyPage() {
           </div>
         </div>
       </section>
+
+      <section id="football" className={section}>
+        <h2 className={heading}>Football</h2>
+        <div className="rounded-lg border bg-card p-6">
+          <p className="max-w-prose text-muted-foreground">
+            Football academy details, session times and fees are shared directly
+            by the venue. Call us for information.
+          </p>
+        </div>
+      </section>
+
+      <section id="cricket" className={section}>
+        <h2 className={heading}>Cricket</h2>
+        <div className="rounded-lg border bg-card p-6">
+          <p className="max-w-prose text-muted-foreground">
+            Cricket academy details, session times and fees are shared directly
+            by the venue. Call us for information.
+          </p>
+        </div>
+      </section>
     </>
   );
 }

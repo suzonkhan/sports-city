@@ -10,11 +10,13 @@ const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIC
 )}`;
 
 const heading =
-  "mb-5 text-xs font-semibold tracking-[0.2em] text-electric-bright uppercase";
+  "mb-5 text-xs font-semibold tracking-[0.2em] text-stage-muted-foreground uppercase";
 const link =
   "rounded-sm text-stage-muted-foreground underline-offset-4 hover:text-stage-foreground hover:underline";
 const pill =
   "inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold";
+
+const wordmark = "ABG SPORTS CITY";
 
 export function SiteFooter() {
   return (
@@ -98,12 +100,23 @@ export function SiteFooter() {
           </div>
         </div>
 
-        {/* Decorative wordmark, drawn to the exact width of the page. */}
+        {/* Decorative outlined wordmark, drawn to the exact width of the page.
+            A faint outline stays put; each letter then draws its own bright
+            outline in turn, forever. */}
         <svg
           aria-hidden="true"
           viewBox="0 0 1000 100"
-          className="mt-16 block w-full fill-stage-foreground/10"
+          className="footer-outline mt-16 block w-full"
         >
+          <text
+            x="0"
+            y="88"
+            textLength="1000"
+            lengthAdjust="spacingAndGlyphs"
+            className="footer-outline-base font-heading text-[118px] font-extrabold"
+          >
+            {wordmark}
+          </text>
           <text
             x="0"
             y="88"
@@ -111,7 +124,15 @@ export function SiteFooter() {
             lengthAdjust="spacingAndGlyphs"
             className="font-heading text-[118px] font-extrabold"
           >
-            ABG SPORTS CITY
+            {[...wordmark].map((letter, i) => (
+              <tspan
+                key={i}
+                className={letter === " " ? undefined : "footer-letter"}
+                style={{ animationDelay: `${i * 0.4}s` }}
+              >
+                {letter}
+              </tspan>
+            ))}
           </text>
         </svg>
 

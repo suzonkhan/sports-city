@@ -13,9 +13,12 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
-test("a chosen theme survives a reload", async ({ page }) => {
+test("the theme button toggles and the choice survives a reload", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Dark theme" }).click();
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);

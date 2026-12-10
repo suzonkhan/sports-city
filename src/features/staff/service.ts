@@ -1,16 +1,27 @@
 /** What the front desk sees and does. Callers must have checked the role. */
 import { randomUUID } from "node:crypto";
 
-import type { Booking, BookingStore, SlotRef } from "@/data/booking-store";
-import { bookableSports, units, type BookableSportId } from "@/data/units";
+import type {
+  Block,
+  Booking,
+  BookingStore,
+  Hold,
+  SlotRef,
+} from "@/data/booking-store";
+import {
+  bookableSports,
+  units,
+  type BookableSportId,
+  type Unit,
+} from "@/data/units";
 import {
   bookableDates,
   chosenAddOns,
   MAX_RACKETS,
-  slotMinutes,
   slotPrice,
-  slotStarts,
   startsAt,
+  unitSlotMinutes,
+  unitSlotStarts,
 } from "@/features/booking/rules";
 import {
   activeBookings,
@@ -26,23 +37,39 @@ import {
 
 /** A walk-in customer may buy a slot that has started but not finished. */
 export function isSellable(
-  sport: BookableSportId,
+  unitOrSport: Unit | BookableSportId,
   date: string,
   start: number,
   now: Date,
 ) {
-  const ends = startsAt(date, start + slotMinutes(sport));
+  const duration =
+    typeof unitOrSport === "string"
+      ? units.find((u) => u.sport === unitOrSport)
+        ? unitSlotMinutes(units.find((u) => u.sport === unitOrSport)!)
+        : 60
+      : unitSlotMinutes(unitOrSport);
+  const ends = startsAt(date, start + duration);
   return bookableDates(now).includes(date) && ends > now.getTime();
 }
 
 export type Cell = {
   start: number;
   price: number;
-  /** "sample" is invented occupancy with no booking behind it. */
-  state: "free" | "booked" | "held" | "sample" | "ended" | "blocked" | "closed";
+  /** What the admin sees: only these four. */
+  state: "free" | "booked" | "held" | "blocked";
+  /** The slot has finished or is outside the bookable days. Viewable, not sellable. */
+  past: boolean;
+  /** Invented occupancy with no booking record behind it. */
+  sample?: boolean;
   reference?: string;
+  /** Hold id when state is "held". */
+  holdId?: string;
+  /** Expiry epoch ms when state is "held". */
+  holdExpiresAt?: number;
   /** Why the admin blocked it. */
   reason?: string;
+  /** Block id when state is "blocked". */
+  blockId?: string;
 };
 
 export function daySchedule(
@@ -60,32 +87,41 @@ export function daySchedule(
     .map((unit) => ({
       id: unit.id,
       name: unit.name,
-      cells: slotStarts(sport).map((start): Cell => {
+      cells: unitSlotStarts(unit).map((start): Cell => {
         const slot: SlotRef = { unitId: unit.id, date, start };
         const cell = {
           start,
           price: slotPrice(unit, date, start, store.venue),
+          past: !isSellable(unit, date, start, now),
         };
         const booking = bookings.find((b) => clash(slot, unit, b));
         if (booking) {
           return { ...cell, state: "booked", reference: booking.reference };
         }
-        if (holds.some((hold) => clash(slot, unit, hold))) {
-          return { ...cell, state: "held" };
+        const hold = holds.find((item) => clash(slot, unit, item));
+        if (hold) {
+          return {
+            ...cell,
+            state: "held",
+            holdId: hold.id,
+            holdExpiresAt: hold.expiresAt,
+          };
         }
         const off = offSale(store.venue, slot, unit);
         if (off) {
           return off.closed
-            ? { ...cell, state: "closed" }
-            : { ...cell, state: "blocked", reason: off.reason };
+            ? { ...cell, state: "blocked", reason: "Court closed" }
+            : {
+                ...cell,
+                state: "blocked",
+                reason: off.reason,
+                blockId: off.id,
+              };
         }
         if (unit.resources.some((r) => store.sampleTaken(r, date, start))) {
-          return { ...cell, state: "sample" };
+          return { ...cell, state: "booked", sample: true };
         }
-        return {
-          ...cell,
-          state: isSellable(sport, date, start, now) ? "free" : "ended",
-        };
+        return { ...cell, state: "free" };
       }),
     }));
 }
@@ -105,10 +141,10 @@ export function walkIn(
   now: Date,
 ): { ok: true; booking: Booking } | Failure {
   const unit = findUnit(request.unitId);
-  if (!unit || !slotStarts(unit.sport).includes(request.start)) {
+  if (!unit || !unitSlotStarts(unit).includes(request.start)) {
     return { ok: false, error: "That slot does not exist." };
   }
-  if (!isSellable(unit.sport, request.date, request.start, now)) {
+  if (!isSellable(unit, request.date, request.start, now)) {
     return { ok: false, error: "That time can no longer be sold." };
   }
   const rackets = unit.sport === "padel" ? request.rackets : 0;
@@ -116,7 +152,7 @@ export function walkIn(
     return { ok: false, error: `Choose up to ${MAX_RACKETS} rackets.` };
   }
   const addOns = [...new Set(request.addOns)];
-  if (chosenAddOns(unit.sport, addOns).length !== addOns.length) {
+  if (chosenAddOns(unit.sport, addOns, unit.area).length !== addOns.length) {
     return { ok: false, error: "That add-on is not offered for this sport." };
   }
   // No visitor id matches, so anyone's hold blocks the desk too.
@@ -158,11 +194,14 @@ export function describeBooking(store: BookingStore, booking: Booking) {
     reference: booking.reference,
     sport: bookableSports.find((item) => item.id === unit.sport)!.name,
     sportId: unit.sport,
+    unitId: booking.unitId,
     unit: unit.name,
     date: booking.date,
     start: booking.start,
     rackets: booking.rackets,
-    addOns: chosenAddOns(unit.sport, booking.addOns).map((item) => item.name),
+    addOns: chosenAddOns(unit.sport, booking.addOns, unit.area).map(
+      (item) => item.name,
+    ),
     total: booking.total,
     name: booking.customer.name,
     phone: booking.customer.phone,
@@ -177,6 +216,63 @@ export function describeBooking(store: BookingStore, booking: Booking) {
 }
 
 export type BookingView = ReturnType<typeof describeBooking>;
+
+export function describeHold(store: BookingStore, hold: Hold) {
+  const unit = findUnit(hold.unitId)!;
+  const customer = store.customers.get(hold.visitorId);
+  const { total } = quote(store.venue, hold);
+  return {
+    id: hold.id,
+    sport: bookableSports.find((item) => item.id === unit.sport)!.name,
+    sportId: unit.sport,
+    unitId: hold.unitId,
+    unit: unit.name,
+    date: hold.date,
+    start: hold.start,
+    expiresAt: hold.expiresAt,
+    rackets: hold.rackets,
+    addOns: chosenAddOns(unit.sport, hold.addOns, unit.area).map(
+      (item) => item.name,
+    ),
+    promo: hold.promo,
+    total,
+    customerName: customer?.name,
+    customerPhone: customer?.phone,
+    rescheduleOf: hold.rescheduleOf,
+  };
+}
+
+export type HoldView = ReturnType<typeof describeHold>;
+
+export function describeBlock(store: BookingStore, block: Block) {
+  const staff = block.by
+    ? store.staff.find((item) => item.id === block.by)
+    : undefined;
+  return {
+    id: block.id,
+    label: block.label,
+    date: block.date,
+    from: block.from,
+    to: block.to,
+    reason: block.reason,
+    byName: staff?.name,
+    byRole: staff
+      ? staff.role === "admin"
+        ? "Admin"
+        : "Front desk"
+      : undefined,
+    at: block.at,
+  };
+}
+
+export type BlockView = ReturnType<typeof describeBlock>;
+
+/** All bookings, newest play date and start time first. */
+export function listBookings(store: BookingStore) {
+  return [...store.bookings.values()]
+    .sort((a, b) => b.date.localeCompare(a.date) || b.start - a.start)
+    .map((booking) => describeBooking(store, booking));
+}
 
 /** By reference, part of a mobile number, or part of a name. */
 export function findBookings(store: BookingStore, query: string) {

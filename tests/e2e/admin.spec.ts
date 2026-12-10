@@ -7,6 +7,7 @@ const passcode = "e2e-only-passcode";
 /** Retried, as a page redraws and its buttons fade back after a save. */
 async function scan(page: Page, title: string) {
   await expect(page).toHaveTitle(`${title} · ABG Sports City`);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(async () => {
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
@@ -14,16 +15,16 @@ async function scan(page: Page, title: string) {
 }
 
 async function signIn(page: Page, who: string) {
-  await page.goto("/staff/sign-in");
+  await page.goto("/admin/sign-in");
   await page.getByLabel("Who are you?").selectOption({ label: who });
-  await page.getByLabel("Staff passcode").fill(passcode);
+  await page.getByLabel("Admin passcode").fill(passcode);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/staff$/);
+  await expect(page).toHaveURL(/\/admin$/);
 }
 
 const open = (page: Page, name: string) =>
   page
-    .getByRole("navigation", { name: "Staff" })
+    .getByRole("navigation", { name: "Admin" })
     .getByRole("link", { name })
     .click();
 
@@ -33,8 +34,8 @@ test("front desk cannot open the admin pages", async ({ page }) => {
     page.getByRole("link", { name: "Reports", exact: true }),
   ).toHaveCount(0);
   for (const path of ["closures", "prices", "reports", "accounts"]) {
-    await page.goto(`/staff/${path}`);
-    await expect(page).toHaveURL(/\/staff$/);
+    await page.goto(`/admin/${path}`);
+    await expect(page).toHaveURL(/\/admin$/);
   }
 });
 
@@ -49,6 +50,10 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     const run = runOf(info.project.name);
     await signIn(page, "Manager");
+    await scan(page, "Admin dashboard");
+
+    await open(page, "Schedule");
+    await expect(page).toHaveURL(/\/admin\/schedule$/);
 
     const squash = page.getByRole("link", { name: "Squash" });
     await squash.click();
@@ -61,32 +66,66 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(day).toHaveAttribute("aria-current", "true");
 
     const grid = page.getByRole("region", { name: "Day schedule" });
-    const free = grid.getByRole("button", { name: /^Court 2, .*Free$/ });
-    await free.first().click();
-    await page.getByLabel("Customer name").fill("Admin Customer");
-    await page.getByLabel("Customer mobile").fill(`0170000000${run}`);
-    await page.getByRole("button", { name: /cash and book/ }).click();
-
-    const panel = page.getByRole("complementary", { name: "Chosen slot" });
-    await expect(panel.getByRole("status")).toContainText("Booked");
-    // Wait for the grid to redraw before reading which times are free.
-    const theirs = grid.getByRole("button", { name: /Admin Customer/ });
-    await expect(theirs).toBeVisible();
+    const free = grid.getByRole("button", { name: /^Court 2, .*Free/ });
     const time = (await free.first().textContent())!.split(", ")[1];
-    await panel.getByRole("button", { name: "Move", exact: true }).click();
-    await panel.getByLabel("New time").selectOption({ label: time });
-    await scan(page, "Staff schedule");
+    const nextTime = (await free.nth(1).textContent())!.split(", ")[1];
+    expect(time).toBeTruthy();
+    expect(nextTime).toBeTruthy();
+
+    await free.first().click();
+    const panel = page.getByRole("dialog", { name: "Chosen slot" });
+    await expect(panel).toBeVisible();
+    await panel.getByLabel("Customer name").fill("Admin Customer");
+    await panel.getByLabel("Customer mobile").fill(`0170000000${run}`);
+    await panel.getByRole("button", { name: /cash and book/ }).click();
+
+    await expect(panel.getByRole("status")).toContainText("Booked");
+    // Wait for the grid to redraw before moving.
+    const theirs = grid.getByRole("button", {
+      name: `Court 2, ${time}, Booked`,
+    });
+    await expect(theirs).toBeVisible();
+    await expect(
+      panel.getByRole("button", { name: "Cancel booking" }),
+    ).toHaveCount(0);
+    await panel
+      .getByRole("button", { name: "Re-schedule", exact: true })
+      .click();
+    await panel.getByLabel("New time").selectOption({ label: nextTime });
+    await scan(page, "Admin schedule");
     await panel.getByRole("button", { name: "Move booking" }).click();
     await expect(panel.getByRole("status")).toContainText("Moved ABG-");
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(panel).toHaveCount(0);
 
-    await expect(theirs).toHaveAccessibleName(new RegExp(`, ${time},`));
-    await theirs.click();
-    await panel.getByRole("button", { name: "Cancel booking" }).click();
-    await panel.getByLabel("Reason").fill("Customer unwell");
-    await panel.getByLabel("Refund to record, BDT").fill("500");
-    await scan(page, "Staff schedule");
-    await panel.getByRole("button", { name: "Confirm cancellation" }).click();
-    await expect(panel.getByRole("status")).toContainText("Cancelled ABG-");
+    const moved = grid.getByRole("button", {
+      name: `Court 2, ${nextTime}, Booked`,
+    });
+    await expect(moved).toBeVisible();
+
+    // Cancel from Booking list drawer, then check Reports.
+    await open(page, "Booking list");
+    await page
+      .getByLabel("Name, mobile number or reference")
+      .fill(`0170000000${run}`);
+    await expect(page.getByText("1 booking")).toBeVisible();
+    await page
+      .getByRole("button", { name: /^Manage ABG-/ })
+      .first()
+      .click();
+    const listDrawer = page.getByRole("dialog", { name: "Chosen booking" });
+    await expect(listDrawer).toBeVisible();
+    await listDrawer.getByRole("button", { name: "Cancel booking" }).click();
+    await listDrawer.getByLabel("Reason").fill("Customer unwell");
+    await listDrawer.getByLabel("Refund to record, BDT").fill("500");
+    await scan(page, "Booking list");
+    await listDrawer
+      .getByRole("button", { name: "Confirm cancellation" })
+      .click();
+    await expect(listDrawer.getByRole("status")).toContainText(
+      "Cancelled ABG-",
+    );
+    await listDrawer.getByRole("button", { name: "Close" }).click();
 
     // This run's day alone, as other runs record refunds on theirs.
     const date = new Date(
@@ -119,7 +158,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       .fill(last.toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }));
     await form.getByRole("button", { name: "Block time" }).click();
     await expect(page.getByText("Say why.")).toBeVisible();
-    await form.getByLabel("Reason, staff only").fill(`Net repair ${run}`);
+    await form.getByLabel("Reason, admin only").fill(`Net repair ${run}`);
     await form.getByRole("button", { name: "Block time" }).click();
     await expect(page.getByText(`Net repair ${run}`)).toBeVisible();
 
@@ -151,9 +190,154 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(
       page.getByRole("button", { name: `Switch on ${name}` }),
     ).toBeVisible();
-    await scan(page, "Staff accounts");
+    await scan(page, "Admin accounts");
 
     await page.goto("/sports/football");
     await expect(page.getByRole("main")).toContainText("BDT 26,000");
+  });
+
+  test(`schedule statuses, tabs, ball boy assignment and slot block (${colorScheme})`, async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    const run = runOf(info.project.name);
+    const ballBoys = [
+      "Ball boy Arif",
+      "Ball boy Babul",
+      "Ball boy Chanchal",
+      "Ball boy Dipu",
+    ];
+    const chosenBoy = ballBoys[run];
+
+    await signIn(page, "Manager");
+    await open(page, "Schedule");
+    await expect(page).toHaveURL(/\/admin\/schedule$/);
+
+    // Top status filters: All, Free, Booked, Paying, Blocked (no Taken or Ended).
+    const filters = page.getByRole("group", { name: "Filter slots by status" });
+    for (const label of ["All", "Free", "Booked", "Paying", "Blocked"]) {
+      await expect(
+        filters.getByRole("button", { name: new RegExp(`^${label}`) }),
+      ).toBeVisible();
+    }
+    const grid = page.getByRole("region", { name: "Day schedule" });
+    await expect(grid).not.toContainText(
+      /\bTaken\b|\bEnded\b|\bBDT\b|Walk-in:|Online:/,
+    );
+
+    await filters.getByRole("button", { name: /^Paying/ }).click();
+    await expect(
+      filters.getByRole("button", { name: /^Paying/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await filters.getByRole("button", { name: /^All$/ }).click();
+
+    // Past slots stay dimmed and clickable read-only when present.
+    const pastSlot = grid.locator("button.opacity-50").first();
+    if ((await pastSlot.count()) > 0) {
+      await pastSlot.click();
+      const panel = page.getByRole("dialog", { name: "Chosen slot" });
+      await expect(panel).toBeVisible();
+      await expect(
+        panel.getByText(/This time has passed\. You can read the details/),
+      ).toBeVisible();
+      await expect(panel.getByLabel("Customer name")).toHaveCount(0);
+      await expect(
+        panel.getByRole("button", { name: "Block slot" }),
+      ).toHaveCount(0);
+      await panel.getByRole("button", { name: "Close" }).click();
+    }
+
+    // Use a clean future day per worker so parallel runs stay isolated.
+    const squash = page.getByRole("link", { name: "Squash" });
+    await squash.click();
+    await expect(squash).toHaveAttribute("aria-current", "true");
+    const day = page
+      .getByRole("navigation", { name: "Day" })
+      .getByRole("link")
+      .nth(9 + run);
+    await day.click();
+    await expect(day).toHaveAttribute("aria-current", "true");
+
+    // 1. Free slot shows Book and Block tabs; Block requires a reason, then transitions to Slot details/Payment.
+    const freeSlot = grid
+      .getByRole("button", { name: /^Court 3, .*Free/ })
+      .first();
+    await freeSlot.click();
+    const panel = page.getByRole("dialog", { name: "Chosen slot" });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("tab", { name: "Book" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(panel.getByRole("tab", { name: "Block" })).toBeVisible();
+
+    await panel.getByRole("tab", { name: "Block" }).click();
+    await panel.getByRole("button", { name: "Block this slot" }).click();
+    await expect(
+      panel.getByText("Say why (at least 2 characters)."),
+    ).toBeVisible();
+
+    await panel.getByRole("button", { name: "Maintenance" }).click();
+    await scan(page, "Admin schedule");
+    await panel.getByRole("button", { name: "Block this slot" }).click();
+    await expect(panel.getByRole("status")).toContainText(
+      "Blocked slot: Maintenance.",
+    );
+    await expect(
+      panel.getByRole("tab", { name: "Slot details" }),
+    ).toHaveAttribute("aria-selected", "true");
+
+    await panel.getByRole("tab", { name: "Payment" }).click();
+    await expect(
+      panel.getByText("No payment. This slot is off sale."),
+    ).toBeVisible();
+    await scan(page, "Admin schedule");
+
+    await panel.getByRole("tab", { name: "Slot details" }).click();
+    await panel.getByRole("button", { name: "Unblock slot" }).click();
+    await expect(panel.getByRole("status")).toContainText(
+      "Block removed. Slot is free again.",
+    );
+    await expect(panel.getByRole("tab", { name: "Book" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await panel.getByRole("button", { name: "Close" }).click();
+
+    // 2. Book a Free slot, assign & remove a ball boy from Tab 1, and check Tab 2 Payment.
+    await grid
+      .getByRole("button", { name: /^Court 3, .*Free/ })
+      .first()
+      .click();
+    await expect(panel).toBeVisible();
+    await panel.getByLabel("Customer name").fill(`BallBoy Guest ${run}`);
+    await panel.getByLabel("Customer mobile").fill(`0171000000${run}`);
+    await panel.getByRole("button", { name: /cash and book/ }).click();
+    await expect(panel.getByRole("status")).toContainText("Booked");
+
+    const picker = panel.getByRole("combobox", { name: "Ball boy" });
+    await picker.click();
+    await picker.fill("zz-nobody");
+    await expect(panel.getByText("No ball boy found.")).toBeVisible();
+    await scan(page, "Admin schedule");
+
+    await picker.fill(chosenBoy.replace("Ball boy ", ""));
+    await panel.getByRole("option", { name: chosenBoy }).click();
+    await expect(panel.getByRole("status")).toContainText(
+      `${chosenBoy} assigned.`,
+    );
+    await expect(picker).toHaveValue(chosenBoy);
+
+    // Check Payment tab shows paid details.
+    await panel.getByRole("tab", { name: "Payment" }).click();
+    await expect(panel.getByText("Paid in full")).toBeVisible();
+    await expect(panel.getByText(/Cash at desk/)).toBeVisible();
+    await scan(page, "Admin schedule");
+
+    // Return to details tab and remove ball boy.
+    await panel.getByRole("tab", { name: "Slot details" }).click();
+    await panel.getByRole("button", { name: "Remove ball boy" }).click();
+    await expect(panel.getByRole("status")).toContainText("Ball boy removed.");
+    await panel.getByRole("button", { name: "Close" }).click();
   });
 }

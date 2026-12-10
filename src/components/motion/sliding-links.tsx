@@ -45,7 +45,7 @@ const trail = {
 } as const;
 
 const arrow =
-  "grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg border bg-card hover:border-electric";
+  "grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg border bg-card hover:border-stage";
 
 /**
  * A row of links whose highlight stretches across to the one chosen. Children

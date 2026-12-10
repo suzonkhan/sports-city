@@ -12,7 +12,7 @@ export function SignOutButton() {
         await staffSignOut();
         // A full load, so no customer details stay in the page's memory.
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.assign("/staff/sign-in");
+        window.location.assign("/admin/sign-in");
       }}
     >
       Sign out

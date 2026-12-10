@@ -8,50 +8,51 @@
  * reads this file, so keep values as 6-digit hex.
  */
 :root {
-  --background: #f6f8fa;
-  --foreground: #0f172a;
+  --background: #f4f7fa;
+  --foreground: #0d0d0d;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #0d0d0d;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #c8a24a;
-  --primary-hover: #b08b36;
-  --primary-foreground: #0b131e;
-  --secondary: #eef2f6;
-  --secondary-foreground: #0f172a;
-  --muted: #eef2f6;
-  --muted-foreground: #475569;
-  --disabled-foreground: #94a3b8;
-  --accent: #fbf7ee;
-  --accent-foreground: #0f172a;
-  --success: #0b7a52;
-  --success-hover: #085e3f;
+  --popover-foreground: #0d0d0d;
+  --primary: #183b59;
+  --primary-hover: #0d0d0d;
+  --primary-foreground: #ffffff;
+  --secondary: #e8eef4;
+  --secondary-foreground: #0d0d0d;
+  --muted: #e8eef4;
+  --muted-foreground: #435568;
+  --disabled-foreground: #8f9ead;
+  --accent: #e8eff5;
+  --accent-foreground: #0d0d0d;
+  --success: #027368;
+  --success-hover: #025c53;
   --success-foreground: #ffffff;
   --destructive: #be123c;
   --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #7c8ba1;
-  --ring: #183761;
+  --border: #d7e1ec;
+  --input: #687b91;
+  --ring: #183b59;
 
-  /* Always-dark brand surfaces (hero, staff sidebar). --brand is the logo navy. */
-  --brand: #183761;
-  --brand-surface: #213f6b;
-  --brand-foreground: #f6f8fa;
-  --brand-muted-foreground: #b8c6db;
-  --brand-accent: #c8a24a;
+  /* Always-dark brand surfaces (logo navy #183B59 + teal #038C7F accent). */
+  --brand: #183b59;
+  --brand-surface: #224d73;
+  --brand-foreground: #f4f7fa;
+  --brand-muted-foreground: #b8cbdc;
+  --brand-accent: #39d6c6;
 
   /*
-   * Public website palette: deep indigo, white and electric blue.
+   * Public website palette: logo navy (#183B59), obsidian (#0D0D0D),
+   * electric cobalt (#030A8C) and sport teal (#038C7F).
    * The same in both themes, like the brand surfaces.
    */
-  --stage: #141b49;
-  --stage-deep: #090d1f;
+  --stage: #183b59;
+  --stage-deep: #0d0d0d;
   --stage-foreground: #ffffff;
-  --stage-muted-foreground: #c3c9e6;
-  --electric: #1167d8;
-  --electric-hover: #0d54b3;
+  --stage-muted-foreground: #c4d3e0;
+  --electric: #0d38d8;
+  --electric-hover: #030a8c;
   --electric-foreground: #ffffff;
-  --electric-bright: #74b4ff;
+  --electric-bright: #39d6c6;
 
   --sport-futsal: #15803d;
   --sport-futsal-bg: #dcfce7;
@@ -67,15 +68,17 @@
   --sport-squash-bg: #ede9fe;
   --sport-swimming: #0e7490;
   --sport-swimming-bg: #cffafe;
+  --sport-cricket: #9f1239;
+  --sport-cricket-bg: #ffe4e6;
 
-  --status-paid: #0b7a52;
-  --status-paid-bg: #ecfdf5;
+  --status-paid: #027368;
+  --status-paid-bg: #e5f4f2;
   --status-pending: #b45309;
   --status-pending-bg: #fffbeb;
   --status-cancelled: #be123c;
   --status-cancelled-bg: #fff1f2;
-  --status-reserved: #4338ca;
-  --status-reserved-bg: #eef2ff;
+  --status-reserved: #183b59;
+  --status-reserved-bg: #e8eff5;
 
   --radius: 0.625rem;
   --motion-fast: 150ms;
@@ -84,33 +87,33 @@
 }
 
 .dark {
-  --background: #0b131e;
-  --foreground: #f1f5f9;
-  --card: #131f2e;
-  --card-foreground: #f1f5f9;
-  --popover: #131f2e;
-  --popover-foreground: #f1f5f9;
-  --primary: #c8a24a;
-  --primary-hover: #d6b460;
-  --primary-foreground: #0b131e;
-  --secondary: #1b2a3d;
-  --secondary-foreground: #f1f5f9;
-  --muted: #1b2a3d;
-  --muted-foreground: #a9b6c8;
-  --disabled-foreground: #64748b;
-  --accent: #2a2618;
-  --accent-foreground: #f1f5f9;
-  --success: #34d399;
-  --success-hover: #6ee7b7;
-  --success-foreground: #052e1f;
+  --background: #0d0d0d;
+  --foreground: #f2f5f8;
+  --card: #121d28;
+  --card-foreground: #f2f5f8;
+  --popover: #121d28;
+  --popover-foreground: #f2f5f8;
+  --primary: #224d73;
+  --primary-hover: #2d6291;
+  --primary-foreground: #ffffff;
+  --secondary: #18293a;
+  --secondary-foreground: #f2f5f8;
+  --muted: #18293a;
+  --muted-foreground: #a8bacb;
+  --disabled-foreground: #627588;
+  --accent: #18293a;
+  --accent-foreground: #f2f5f8;
+  --success: #2dd4bf;
+  --success-hover: #5eead4;
+  --success-foreground: #0d0d0d;
   --destructive: #fb7185;
   --destructive-foreground: #3f0712;
-  --border: #26364b;
-  --input: #6b7f9c;
-  --ring: #c8a24a;
+  --border: #22384e;
+  --input: #5e7892;
+  --ring: #39d6c6;
 
-  --brand: #070d15;
-  --brand-surface: #131f2e;
+  --brand: #183b59;
+  --brand-surface: #224d73;
 
   --sport-futsal: #86efac;
   --sport-futsal-bg: #0f2e1c;
@@ -126,15 +129,17 @@
   --sport-squash-bg: #251b45;
   --sport-swimming: #67e8f9;
   --sport-swimming-bg: #082f3a;
+  --sport-cricket: #fda4af;
+  --sport-cricket-bg: #3b0f1a;
 
-  --status-paid: #6ee7b7;
-  --status-paid-bg: #0b2e22;
+  --status-paid: #5eead4;
+  --status-paid-bg: #092c29;
   --status-pending: #fcd34d;
   --status-pending-bg: #35260a;
   --status-cancelled: #fda4af;
   --status-cancelled-bg: #3b0f1a;
-  --status-reserved: #a5b4fc;
-  --status-reserved-bg: #1e1f4a;
+  --status-reserved: #8fb8db;
+  --status-reserved-bg: #16293d;
 }
 
 @theme inline {
@@ -191,6 +196,8 @@
   --color-sport-squash-bg: var(--sport-squash-bg);
   --color-sport-swimming: var(--sport-swimming);
   --color-sport-swimming-bg: var(--sport-swimming-bg);
+  --color-sport-cricket: var(--sport-cricket);
+  --color-sport-cricket-bg: var(--sport-cricket-bg);
 
   --color-status-paid: var(--status-paid);
   --color-status-paid-bg: var(--status-paid-bg);
@@ -208,6 +215,24 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  --color-admin-bg: var(--admin-bg);
+  --color-admin-surface: var(--admin-surface);
+  --color-admin-surface-2: var(--admin-surface-2);
+  --color-admin-ink: var(--admin-ink);
+  --color-admin-muted: var(--admin-muted);
+  --color-admin-line: var(--admin-line);
+  --color-admin-brand: var(--admin-brand);
+  --color-admin-brand-ink: var(--admin-brand-ink);
+  --color-admin-brand-soft: var(--admin-brand-soft);
+  --color-admin-accent-2: var(--admin-accent-2);
+  --color-admin-accent-3: var(--admin-accent-3);
+  --color-admin-nav-active: var(--admin-nav-active);
+  --color-admin-nav-active-ink: var(--admin-nav-active-ink);
+  --radius-admin-card: var(--admin-r-card);
+  --radius-admin-chip: var(--admin-r-chip);
+  --shadow-admin-card: var(--admin-shadow-1);
+  --shadow-admin-pop: var(--admin-shadow-2);
 }
 
 @layer base {
@@ -276,6 +301,204 @@
   .ticker-track {
     animation: ticker 36s linear infinite;
   }
+
+  .flow-march {
+    stroke-dasharray: 6 8;
+    animation: flow-march 1.2s linear infinite;
+  }
+
+  .flow-ring {
+    animation: flow-ring 3.6s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Admin dashboard shell, aligned with ABG logo navy (#183B59), cobalt (#030A8C), teal (#038C7F) and obsidian (#0D0D0D). */
+  .admin-shell {
+    --admin-bg: #f3f6fa;
+    --admin-surface: #ffffff;
+    --admin-surface-2: #e9eff6;
+    --admin-ink: #0d0d0d;
+    --admin-muted: #435568;
+    --admin-line: #d7e1ec;
+    --admin-brand: #183b59;
+    --admin-brand-ink: #ffffff;
+    --admin-brand-soft: #e6edf4;
+    --admin-accent-2: #038c7f;
+    --admin-accent-3: #030a8c;
+    --admin-nav-active: #0d0d0d;
+    --admin-nav-active-ink: #ffffff;
+    --admin-hero: linear-gradient(
+      135deg,
+      #0d0d0d 0%,
+      #183b59 72%,
+      #030a8c 100%
+    );
+    --admin-hero-ink: #ffffff;
+    --admin-hero-glow: rgb(24 59 89 / 0.28);
+    --admin-chart-dot: #c2d0de;
+    --admin-shadow-1:
+      0 1px 2px rgb(13 13 13 / 0.04), 0 10px 30px rgb(24 59 89 / 0.06);
+    --admin-shadow-2:
+      0 4px 10px rgb(13 13 13 / 0.06), 0 24px 56px rgb(24 59 89 / 0.12);
+    --admin-canvas-glow:
+      radial-gradient(
+        1200px 500px at 85% -10%,
+        rgb(3 10 140 / 0.08),
+        transparent 60%
+      ),
+      radial-gradient(
+        900px 500px at 0% 0%,
+        rgb(3 140 127 / 0.08),
+        transparent 60%
+      );
+    --admin-r-card: 12px;
+    --admin-r-chip: 6px;
+    --admin-pad: 16px;
+    --admin-gap: 14px;
+    background-color: var(--admin-bg);
+    background-image: var(--admin-canvas-glow);
+    color: var(--admin-ink);
+  }
+
+  .dark .admin-shell {
+    --admin-bg: #0d0d0d;
+    --admin-surface: #121c26;
+    --admin-surface-2: #18293a;
+    --admin-ink: #f2f5f8;
+    --admin-muted: #a8bacb;
+    --admin-line: #22384e;
+    --admin-brand: #5b90bd;
+    --admin-brand-ink: #0d0d0d;
+    --admin-brand-soft: #18293a;
+    --admin-accent-2: #2dd4bf;
+    --admin-accent-3: #4b6bff;
+    --admin-nav-active: #f2f5f8;
+    --admin-nav-active-ink: #0d0d0d;
+    --admin-hero: linear-gradient(
+      135deg,
+      #0d0d0d 0%,
+      #183b59 72%,
+      #030a8c 100%
+    );
+    --admin-hero-ink: #ffffff;
+    --admin-hero-glow: rgb(24 59 89 / 0.35);
+    --admin-chart-dot: #263954;
+    --admin-shadow-1:
+      0 0 0 1px rgb(255 255 255 / 0.04), 0 10px 30px rgb(0 0 0 / 0.4);
+    --admin-shadow-2:
+      0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 56px rgb(0 0 0 / 0.55);
+    --admin-canvas-glow:
+      radial-gradient(
+        1000px 500px at 85% -10%,
+        rgb(3 10 140 / 0.18),
+        transparent 60%
+      ),
+      radial-gradient(
+        800px 500px at 0% 0%,
+        rgb(3 140 127 / 0.12),
+        transparent 60%
+      );
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-wave::before {
+    content: "";
+    position: absolute;
+    inset: auto -10% -35% -10%;
+    height: 80%;
+    background: radial-gradient(
+      60% 100% at 30% 0%,
+      rgb(255 255 255 / 0.22),
+      transparent 70%
+    );
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .hero-wave::after {
+    content: "";
+    position: absolute;
+    inset: -30% -20% auto auto;
+    width: 70%;
+    height: 90%;
+    background: radial-gradient(
+      closest-side,
+      rgb(255 255 255 / 0.16),
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+
+  .card-lift {
+    transition:
+      transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 220ms;
+  }
+
+  .card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--admin-shadow-2);
+  }
+
+  .rise {
+    animation: admin-rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .live-dot {
+    animation: admin-pulse-ring 1.8s infinite;
+  }
+
+  .scroll-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scroll-thin::-webkit-scrollbar-thumb {
+    background: var(--admin-line);
+    border-radius: 99px;
+  }
+}
+
+@keyframes admin-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes admin-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@keyframes flow-march {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes flow-ring {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
 }
 
 @keyframes ticker {
@@ -326,5 +549,60 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Footer wordmark: an outline only. Every letter draws its own bright outline
+   in turn, then erases it, and the sequence repeats forever. */
+.footer-outline text {
+  fill: none;
+  stroke-width: 1.6px;
+}
+
+.footer-outline-base {
+  stroke: color-mix(in oklab, var(--stage-foreground) 10%, transparent);
+}
+
+.footer-letter {
+  stroke: color-mix(in oklab, var(--electric-bright) 38%, transparent);
+  stroke-width: 1.6px;
+  stroke-dasharray: 1000 1000;
+  stroke-dashoffset: 1000;
+  animation: footer-letter 9s ease-in-out infinite both;
+}
+
+@keyframes footer-letter {
+  0% {
+    stroke-dashoffset: 1000;
+  }
+  25%,
+  55% {
+    stroke-dashoffset: 0;
+  }
+  80%,
+  100% {
+    stroke-dashoffset: -1000;
+  }
+}
+
+/* Less motion: no drawing, just a slow fade of each letter in turn. */
+@media (prefers-reduced-motion: reduce) {
+  .footer-letter {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: footer-letter-fade 8s ease-in-out infinite both !important;
+    animation-duration: 8s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  @keyframes footer-letter-fade {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    30%,
+    50% {
+      opacity: 1;
+    }
   }
 }

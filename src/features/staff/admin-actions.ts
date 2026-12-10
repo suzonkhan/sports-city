@@ -26,11 +26,12 @@ async function run<T>(
 }
 
 export async function addBlock(input: unknown) {
-  return run(schema.block, input, (data) =>
+  return run(schema.block, input, (data, adminId) =>
     admin.addBlock(
       store,
       { ...data, unitId: data.unitId || undefined },
       new Date(),
+      adminId,
     ),
   );
 }

@@ -21,7 +21,7 @@ A clickable prototype to agree the design and workflow before a database, real s
 - Mobile number sign-in with a one-time code (simulated).
 - Full online payment (simulated).
 - My bookings and one reschedule.
-- Staff dashboard: schedule, walk-in cash bookings, customer lookup; admin also prices, courts, blocked times, cancel and refund records, revenue reports, staff accounts.
+- Admin dashboard: overview metrics and charts, schedule, walk-in cash bookings, customer lookup; admin also prices, courts, blocked times, cancel and refund records, revenue reports, staff accounts.
 - Enquiry (phone call, for information) for swimming, academies, coaching, memberships, cricket and boxing. Courts and fields are never booked by phone.
 
 ## Out of scope for now

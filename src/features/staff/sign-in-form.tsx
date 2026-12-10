@@ -1,6 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -8,16 +10,17 @@ import { staffSignIn } from "@/features/staff/actions";
 import { staffSignInSchema } from "@/features/staff/schemas";
 
 const field =
-  "mt-1 h-11 w-full rounded-lg border border-input bg-background px-3 aria-invalid:border-destructive";
+  "mt-1 h-11 w-full rounded-sm border border-admin-line bg-admin-surface px-3 text-admin-ink aria-invalid:border-destructive";
 
 export function StaffSignInForm({
   accounts,
 }: {
   accounts: { id: string; name: string }[];
 }) {
+  const [showPasscode, setShowPasscode] = useState(false);
   const form = useForm({
     resolver: zodResolver(staffSignInSchema),
-    defaultValues: { staffId: accounts[0].id, passcode: "" },
+    defaultValues: { staffId: accounts[0]?.id ?? "", passcode: "" },
   });
   const { errors, isSubmitting } = form.formState;
   const problem = errors.passcode?.message ?? errors.root?.message;
@@ -41,17 +44,35 @@ export function StaffSignInForm({
           ))}
         </select>
       </label>
-      <label className="block text-sm font-semibold">
-        Staff passcode
-        <input
-          {...form.register("passcode")}
-          type="password"
-          autoComplete="current-password"
-          aria-invalid={Boolean(problem)}
-          aria-describedby={problem ? "passcode-problem" : undefined}
-          className={field}
-        />
-      </label>
+      <div>
+        <label htmlFor="admin-passcode" className="block text-sm font-semibold">
+          Admin passcode
+        </label>
+        <div className="relative mt-1">
+          <input
+            id="admin-passcode"
+            {...form.register("passcode")}
+            type={showPasscode ? "text" : "password"}
+            autoComplete="current-password"
+            aria-invalid={Boolean(problem)}
+            aria-describedby={problem ? "passcode-problem" : undefined}
+            className="h-11 w-full rounded-sm border border-admin-line bg-admin-surface pr-11 pl-3 text-admin-ink aria-invalid:border-destructive"
+          />
+          <button
+            type="button"
+            aria-label={showPasscode ? "Hide passcode" : "Show passcode"}
+            aria-pressed={showPasscode}
+            onClick={() => setShowPasscode((prev) => !prev)}
+            className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-admin-muted hover:text-admin-ink"
+          >
+            {showPasscode ? (
+              <EyeOff size={18} aria-hidden="true" />
+            ) : (
+              <Eye size={18} aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
       {problem && (
         <p
           id="passcode-problem"

@@ -3,7 +3,13 @@ import { expect, test } from "@playwright/test";
 
 const paths = [
   "/sports/padel",
+  "/sports/futsal",
+  "/sports/football",
+  "/sports/badminton",
+  "/sports/basketball",
+  "/sports/squash",
   "/sports/swimming",
+  "/sports/cricket",
   "/sports/boxing",
   "/blog",
   "/blog/padel-for-beginners-your-first-match",

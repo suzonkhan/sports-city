@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: "ABG Sports City",
   description:
-    "Book futsal, football, padel, badminton, basketball and squash at ABG Sports City, Dhaka.",
+    "Book futsal, football, padel, badminton, basketball, squash, swimming and cricket at ABG Sports City, Dhaka.",
   address: "Block-N, Bashundhara Residential Area, Dhaka",
   phone: "+8801969900666",
   phoneDisplay: "+880 1969-900666",

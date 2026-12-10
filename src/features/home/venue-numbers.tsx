@@ -6,10 +6,10 @@ import { venueNumbers } from "@/data/venue";
 import { cn } from "@/lib/utils";
 
 const tiles = [
-  "bg-electric text-electric-foreground",
-  "bg-card text-card-foreground",
-  "bg-card text-card-foreground",
   "bg-stage text-stage-foreground",
+  "bg-card text-card-foreground",
+  "bg-card text-card-foreground",
+  "bg-stage-deep text-stage-foreground",
 ];
 
 export function VenueNumbers() {
@@ -50,11 +50,11 @@ export function VenueNumbers() {
         </div>
         <div className="reveal-wipe relative aspect-video overflow-hidden rounded-lg lg:aspect-4/5">
           <Image
-            src="/media/venue-night.webp"
-            alt="Floodlit football fields at the venue, seen from above at night"
+            src="/media/venue-aerial.jpg"
+            alt="Aerial daytime view of ABG Sports City grounds, pitches and indoor hall"
             fill
             sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
+            className="object-cover object-center"
           />
         </div>
       </div>

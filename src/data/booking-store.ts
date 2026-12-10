@@ -2,8 +2,10 @@
  * Sample booking data held in server memory. It resets on restart. A database
  * replaces this file; it then also needs a constraint against double booking.
  */
+import { seedBallBoys, type BallBoy } from "@/data/ball-boys";
 import { defaultRates, type Rates } from "@/data/rates";
 import { seedStaff, type StaffAccount } from "@/data/staff";
+import type { BookableSportId } from "@/data/units";
 
 /** What a price is worked out from. */
 export type Pricing = { rates: Rates; holidays: string[] };
@@ -20,6 +22,10 @@ export type Block = {
   from: number;
   to: number;
   reason: string;
+  /** Staff id who added the block. */
+  by?: string;
+  /** Epoch ms when the block was created. */
+  at?: number;
 };
 
 export type Venue = Pricing & {
@@ -38,6 +44,31 @@ export type Cancellation = {
 };
 
 export type Customer = { name: string; phone: string };
+
+export type MemberSkillLevel = "Recreational" | "Club" | "Competitive";
+export type MemberHandedness = "Right-handed" | "Left-handed";
+export type MemberTier = "Elite" | "Standard";
+
+export type MemberProfile = {
+  phone: string;
+  name: string;
+  email?: string;
+  preferredSport?: BookableSportId;
+  skillLevel?: MemberSkillLevel;
+  handedness?: MemberHandedness;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  memberTier: MemberTier;
+  memberSince: string;
+  memberId: string;
+  /** True once the member saves custom profile details on /bookings. */
+  customized?: boolean;
+  preferences: {
+    smsReminders: boolean;
+    emailReceipts: boolean;
+    courtSideNotes?: string;
+  };
+};
 
 export type SlotRef = {
   unitId: string;
@@ -91,11 +122,16 @@ export type BookingStore = {
   codes: Map<string, SignInCode>;
   /** Signed-in visitors. */
   customers: Map<string, Customer>;
+  /** Saved member profiles keyed by mobile number. */
+  profiles: Map<string, MemberProfile>;
   staffSessions: Map<string, { staffId: string; expiresAt: number }>;
   /** Wrong staff passcodes, counted to slow guessing. */
   staffLock: { failures: number; since: number };
   venue: Venue;
   staff: StaffAccount[];
+  ballBoys: BallBoy[];
+  /** Ball boy id by slot key, for slots an admin has staffed. */
+  ballBoyAssignments: Map<string, string>;
   /** Invented occupancy so the prototype does not look empty. */
   sampleTaken: (resource: string, date: string, start: number) => boolean;
 };
@@ -117,6 +153,7 @@ export function createStore(
     bookings: new Map(),
     codes: new Map(),
     customers: new Map(),
+    profiles: new Map(),
     staffSessions: new Map(),
     staffLock: { failures: 0, since: 0 },
     venue: {
@@ -126,6 +163,8 @@ export function createStore(
       blocks: [],
     },
     staff: structuredClone(seedStaff),
+    ballBoys: structuredClone(seedBallBoys),
+    ballBoyAssignments: new Map(),
     sampleTaken: taken,
   };
 }
@@ -133,4 +172,16 @@ export function createStore(
 // Pages and actions are bundled apart, so they share the store through global.
 const shared = globalThis as typeof globalThis & { abgStore?: BookingStore };
 
-export const bookingStore = (shared.abgStore ??= createStore());
+const store = (shared.abgStore ??= createStore());
+// Backfill fields added while a dev server is already running.
+if (!store.ballBoys?.length) {
+  store.ballBoys = structuredClone(seedBallBoys);
+}
+store.ballBoyAssignments ??= new Map();
+store.venue.rates = {
+  ...structuredClone(defaultRates),
+  ...store.venue.rates,
+};
+store.profiles ??= new Map();
+
+export const bookingStore = store;

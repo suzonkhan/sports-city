@@ -9,7 +9,7 @@ import { checkCode, sendCode } from "@/features/booking/actions";
 import { codeSchema, detailsSchema } from "@/features/booking/schemas";
 
 const field =
-  "mt-1 h-11 w-full rounded-lg border border-input bg-background px-3 aria-invalid:border-destructive";
+  "mt-1 h-11 w-full rounded-sm border border-input bg-background px-3 aria-invalid:border-destructive";
 const submit =
   "w-full rounded-full bg-electric text-electric-foreground hover:bg-electric-hover";
 
@@ -22,7 +22,11 @@ function Problem({ id, message }: { id: string; message?: string }) {
 }
 
 /** Name and mobile, then the code. Demo: the code is shown, not texted. */
-export function SignInForm() {
+export function SignInForm({
+  showDemoFill = false,
+}: {
+  showDemoFill?: boolean;
+}) {
   const [demoCode, setDemoCode] = useState<string>();
   const details = useForm({ resolver: zodResolver(detailsSchema) });
   const code = useForm({ resolver: zodResolver(codeSchema) });
@@ -125,6 +129,36 @@ export function SignInForm() {
       >
         Send code
       </Button>
+      {showDemoFill && (
+        <div className="rounded-lg border border-dashed bg-muted/50 p-3 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="font-semibold">Try Elite Demo Account</p>
+              <p className="text-xs text-muted-foreground">
+                Pre-loaded bookings &amp; QR Gate Passes on{" "}
+                <span className="font-mono font-semibold text-foreground">
+                  01814758170
+                </span>
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                details.setValue("name", "ABG Elite Member", {
+                  shouldValidate: true,
+                });
+                details.setValue("phone", "01814758170", {
+                  shouldValidate: true,
+                });
+              }}
+            >
+              Fill demo details
+            </Button>
+          </div>
+        </div>
+      )}
     </form>
   );
 }

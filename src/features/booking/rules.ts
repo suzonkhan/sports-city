@@ -21,9 +21,22 @@ export function slotMinutes(sport: BookableSportId) {
   return bookableSports.find((item) => item.id === sport)!.slotMinutes;
 }
 
+export function unitSlotMinutes(unit: Unit) {
+  return unit.slotMinutes ?? slotMinutes(unit.sport);
+}
+
 /** Fixed, back to back from opening; the last one ends by closing. */
 export function slotStarts(sport: BookableSportId) {
   const length = slotMinutes(sport);
+  const starts: number[] = [];
+  for (let start = OPENS; start + length <= CLOSES; start += length) {
+    starts.push(start);
+  }
+  return starts;
+}
+
+export function unitSlotStarts(unit: Unit) {
+  const length = unitSlotMinutes(unit);
   const starts: number[] = [];
   for (let start = OPENS; start + length <= CLOSES; start += length) {
     starts.push(start);
@@ -97,9 +110,20 @@ export function racketPrice(unit: Unit, rackets: number, { rates }: Pricing) {
   return unit.sport === "padel" ? rackets * rates.racket : 0;
 }
 
-/** The chosen add-ons that this sport offers, in list order. */
-export function chosenAddOns(sport: BookableSportId, ids: readonly string[]) {
-  return addOns[sport].filter((item) => ids.includes(item.id));
+/** Add-ons offered for a sport (and optional unit area). */
+export function availableAddOns(sport: BookableSportId, area?: Unit["area"]) {
+  return addOns[sport].filter(
+    (item) => !item.areas || (area !== undefined && item.areas.includes(area)),
+  );
+}
+
+/** The chosen add-ons that this sport (and unit area) offers, in list order. */
+export function chosenAddOns(
+  sport: BookableSportId,
+  ids: readonly string[],
+  area?: Unit["area"],
+) {
+  return availableAddOns(sport, area).filter((item) => ids.includes(item.id));
 }
 
 /** A promo takes a percentage off the court price only, in whole BDT. */
@@ -113,8 +137,12 @@ export function formatTime(minutes: number) {
   return `${hour % 12 || 12}:${rest} ${hour < 12 ? "AM" : "PM"}`;
 }
 
-export function formatSlot(sport: BookableSportId, start: number) {
-  return `${formatTime(start)} to ${formatTime(start + slotMinutes(sport))}`;
+export function formatSlot(
+  sport: BookableSportId,
+  start: number,
+  duration: number = slotMinutes(sport),
+) {
+  return `${formatTime(start)} to ${formatTime(start + duration)}`;
 }
 
 export function formatDay(date: string) {

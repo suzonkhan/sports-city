@@ -56,7 +56,10 @@ export function PageHero({
         )}
       >
         <p className="mb-4 flex items-center gap-3 text-xs font-semibold tracking-[0.2em] uppercase">
-          <span aria-hidden="true" className="h-px w-10 bg-electric-bright" />
+          <span
+            aria-hidden="true"
+            className="h-px w-10 bg-stage-foreground/50"
+          />
           {eyebrow}
         </p>
         <BlurText

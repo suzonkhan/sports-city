@@ -12,6 +12,7 @@ import {
   addBlock,
   addHoliday,
   addStaff,
+  assignBallBoy,
   adminMove,
   cancelBooking,
   removeBlock,
@@ -121,7 +122,10 @@ describe("closed courts", () => {
       );
     setUnitOpen(s, "squash-1", false, now);
     expect(names()).toEqual(["squash-2", "squash-3"]);
-    expect(cells(s)[0].state).toBe("closed");
+    expect(cells(s)[0]).toMatchObject({
+      state: "blocked",
+      reason: "Court closed",
+    });
     setUnitOpen(s, "squash-1", true, now);
     expect(names()).toHaveLength(3);
   });
@@ -262,5 +266,49 @@ describe("staff accounts", () => {
   it("will not switch off the account doing it", () => {
     const s = store();
     expect(setStaffActive(s, "manager", false, "manager").ok).toBe(false);
+  });
+});
+
+describe("ball boys", () => {
+  const assign = (s: ReturnType<typeof store>, unitId: string, boy: string) =>
+    assignBallBoy(s, { ...slot, unitId, ballBoyId: boy }, now);
+
+  it("staff a booked slot and can be taken off again", () => {
+    const s = store();
+    expect(assign(s, "squash-1", "bb-1")).toEqual({
+      ok: false,
+      error: "Only a booked slot needs a ball boy.",
+    });
+    sell(s);
+    expect(assign(s, "squash-1", "bb-1")).toEqual({ ok: true });
+    expect(s.ballBoyAssignments.size).toBe(1);
+    expect(assign(s, "squash-1", "")).toEqual({ ok: true });
+    expect(s.ballBoyAssignments.size).toBe(0);
+  });
+
+  it("refuse an unknown ball boy and one already busy at that time", () => {
+    const s = store();
+    sell(s);
+    sell(s, { unitId: "squash-2" });
+    expect(assign(s, "squash-1", "nobody").ok).toBe(false);
+    expect(assign(s, "squash-1", "bb-1")).toEqual({ ok: true });
+    const clash = assign(s, "squash-2", "bb-1");
+    expect(clash.ok).toBe(false);
+    expect(assign(s, "squash-2", "bb-2")).toEqual({ ok: true });
+  });
+
+  it("refuse a slot that has finished", () => {
+    const s = store();
+    const result = assignBallBoy(
+      s,
+      {
+        unitId: "squash-1",
+        date: "2026-12-09",
+        start: 8 * hour,
+        ballBoyId: "bb-1",
+      },
+      now,
+    );
+    expect(result).toEqual({ ok: false, error: "That time has passed." });
   });
 });

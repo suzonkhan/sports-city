@@ -11,17 +11,19 @@ export function Programmes() {
       className="relative scroll-mt-28 bg-background pb-24 sm:pb-32"
     >
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8">
-        <p className="mb-3 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-          Swimming and lessons
-        </p>
-        <BlurText
-          text="Take a class or just swim"
-          className="text-4xl font-extrabold uppercase sm:text-5xl"
-        />
-        <p className="mt-5 max-w-prose text-muted-foreground">
-          These are arranged with us directly. Call for information or to join a
-          class.
-        </p>
+        <div className="text-center">
+          <p className="mb-3 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+            Sports academies
+          </p>
+          <BlurText
+            text="Train with our academies"
+            className="text-4xl font-extrabold uppercase sm:text-5xl"
+          />
+          <p className="mx-auto mt-5 max-w-prose text-muted-foreground">
+            Arranged with us directly. Call for information or to join a
+            session.
+          </p>
+        </div>
         <ul className="mt-10 grid gap-4 md:grid-cols-3">
           {programmes.map((item) => (
             <li
@@ -50,10 +52,10 @@ export function Programmes() {
                 </ul>
                 <Link
                   href={item.href}
-                  aria-label={`${item.name}: details and prices`}
+                  aria-label={`${item.name}: academy details`}
                   className="mt-2 inline-flex h-11 items-center rounded-full bg-stage-foreground px-6 text-sm font-semibold text-stage hover:bg-stage-foreground/85"
                 >
-                  Details and prices
+                  Academy details
                 </Link>
               </div>
             </li>

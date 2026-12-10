@@ -5,6 +5,8 @@ import {
   Football,
   Goal,
   TennisBall,
+  Trophy,
+  Waves,
 } from "lucide-react";
 import { io } from "next/cache";
 import Link from "next/link";
@@ -13,7 +15,12 @@ import { SlidingLinks } from "@/components/motion/sliding-links";
 import { PageHero } from "@/components/shared/page-hero";
 import { bookingStore, type Booking } from "@/data/booking-store";
 import { sportPages } from "@/data/sports";
-import { bookableSports, units, type BookableSportId } from "@/data/units";
+import {
+  bookableSports,
+  units,
+  type BookableSportId,
+  type Unit,
+} from "@/data/units";
 import {
   bookableDates,
   formatDay,
@@ -56,13 +63,22 @@ const sportCards: Record<
   // Three ways to book one floor, so a count would mislead.
   basketball: { icon: Basketball, detail: "Full or half" },
   squash: { icon: CircleDot, detail: count("squash", "courts") },
+  swimming: { icon: Waves, detail: count("swimming", "pool") },
+  cricket: { icon: Trophy, detail: "20 nets, 1 field" },
 };
+
+const cricketAreas: { id: NonNullable<Unit["area"]>; label: string }[] = [
+  { id: "indoor", label: "Indoor" },
+  { id: "outdoor", label: "Outdoor" },
+  { id: "concrete", label: "Concrete" },
+  { id: "field", label: "Field" },
+];
 
 const segmented = {
   className: "gap-1 rounded-lg bg-muted",
   itemClassName:
-    "rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground data-on:font-bold data-on:text-foreground dark:data-on:text-electric-foreground",
-  pillClassName: "rounded-md bg-card shadow-sm dark:bg-electric",
+    "rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground data-on:font-bold data-on:text-foreground dark:data-on:text-stage-foreground",
+  pillClassName: "rounded-md bg-card shadow-sm dark:bg-stage",
 };
 
 /** Sport, day and time live in the address, so a view can be shared. */
@@ -91,12 +107,15 @@ export async function BookingBoard({
     dates.find((item) => item === moving?.date) ??
     dates[0];
   const time = times.find((item) => item.id === query.time)?.id ?? "all";
-  const court =
+  const court: Unit["area"] | undefined =
     sport.id === "padel"
       ? (query.court ?? held?.area) === "outdoor"
         ? "outdoor"
         : "indoor"
-      : undefined;
+      : sport.id === "cricket"
+        ? (cricketAreas.find((a) => a.id === (query.court ?? held?.area))?.id ??
+          "indoor")
+        : undefined;
 
   const href = (change: Record<string, string>) => {
     const next = { sport: sport.id, date, time, ...change };
@@ -112,7 +131,9 @@ export async function BookingBoard({
     ...offer,
     slots: offer.slots.filter(
       (slot) =>
-        time === "all" || (time === "evening") === slot.start >= PEAK_FROM,
+        court === "field" ||
+        time === "all" ||
+        (time === "evening") === slot.start >= PEAK_FROM,
     ),
   }));
 
@@ -152,9 +173,9 @@ export async function BookingBoard({
           <div className="relative z-10 -mt-10">
             <SlidingLinks
               label="Sport"
-              className="gap-3 py-2"
-              itemClassName="min-w-40 justify-start gap-3 rounded-xl border bg-card p-3 text-left shadow-sm hover:border-electric data-on:border-transparent"
-              pillClassName="z-20 rounded-xl border-2 border-electric"
+              className="gap-2 py-2"
+              itemClassName="min-w-[8.25rem] shrink-0 xl:flex-1 justify-start gap-2.5 rounded-xl border bg-card p-2.5 text-left shadow-sm hover:border-stage data-on:border-transparent"
+              pillClassName="z-20 rounded-xl border-2 border-stage"
               items={bookableSports.map((item) => {
                 const { icon: Icon, detail } = sportCards[item.id];
                 return {
@@ -162,14 +183,14 @@ export async function BookingBoard({
                   current: item.id === sport.id,
                   label: (
                     <>
-                      <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-muted transition-colors group-data-on:bg-electric group-data-on:text-electric-foreground">
-                        <Icon aria-hidden="true" className="size-5" />
+                      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted transition-colors group-data-on:bg-stage group-data-on:text-stage-foreground">
+                        <Icon aria-hidden="true" className="size-4" />
                       </span>
                       <span className="whitespace-nowrap">
-                        <span className="block font-heading font-bold">
+                        <span className="block font-heading text-sm font-bold">
                           {item.name}
                         </span>
-                        <span className="block text-xs text-muted-foreground">
+                        <span className="block text-[11px] text-muted-foreground">
                           {detail}
                         </span>
                       </span>
@@ -198,7 +219,7 @@ export async function BookingBoard({
                     {formatDay(date)}
                   </span>
                 </p>
-                {court && (
+                {sport.id === "padel" && court && (
                   <SlidingLinks
                     {...segmented}
                     label="Court type"
@@ -209,19 +230,32 @@ export async function BookingBoard({
                     }))}
                   />
                 )}
-                <SlidingLinks
-                  {...segmented}
-                  label="Time of day"
-                  items={times.map((item) => ({
-                    href: href({ time: item.id, ...(court && { court }) }),
-                    label: item.label,
-                    current: item.id === time,
-                  }))}
-                />
+                {sport.id === "cricket" && court && (
+                  <SlidingLinks
+                    {...segmented}
+                    label="Cricket area"
+                    items={cricketAreas.map((item) => ({
+                      href: href({ court: item.id }),
+                      label: item.label,
+                      current: item.id === court,
+                    }))}
+                  />
+                )}
+                {court !== "field" && (
+                  <SlidingLinks
+                    {...segmented}
+                    label="Time of day"
+                    items={times.map((item) => ({
+                      href: href({ time: item.id, ...(court && { court }) }),
+                      label: item.label,
+                      current: item.id === time,
+                    }))}
+                  />
+                )}
               </>
             }
-            itemClassName="min-w-16 flex-col rounded-lg border py-1.5 leading-tight hover:border-electric data-on:border-transparent data-on:text-stage-foreground"
-            pillClassName="rounded-lg bg-stage-deep dark:border-2 dark:border-electric"
+            itemClassName="min-w-16 flex-col rounded-lg border py-1.5 leading-tight hover:border-stage data-on:border-transparent data-on:text-stage-foreground"
+            pillClassName="rounded-lg bg-stage"
             items={dates.map((item, index) => {
               const [weekday, day, month] = formatDay(item)
                 .replace(",", "")
@@ -234,7 +268,7 @@ export async function BookingBoard({
                   <>
                     <span
                       className={cn(
-                        "text-[0.6875rem] font-bold uppercase group-data-on:text-electric-bright",
+                        "text-[0.6875rem] font-bold uppercase group-data-on:text-stage-muted-foreground",
                         weekend
                           ? "text-status-pending"
                           : "text-muted-foreground",

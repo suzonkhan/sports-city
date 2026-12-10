@@ -14,11 +14,11 @@ export default function Page() {
     <>
       <PageHero
         compact
-        eyebrow="Online booking, demo"
+        eyebrow="Member portal, demo"
         title="My bookings"
-        summary="See your slots and move one to another time."
+        summary="Manage your profile, digital Gate Passes, upcoming courts, and booking history."
       />
-      <div className="mx-auto w-full max-w-3xl px-4 py-10">
+      <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-8">
         <Suspense fallback={<p role="status">Loading your bookings…</p>}>
           <MyBookings />
         </Suspense>

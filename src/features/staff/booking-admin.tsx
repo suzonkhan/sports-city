@@ -16,7 +16,12 @@ type Props = {
   booking: BookingView;
   /** Days a booking can move to. */
   dates: string[];
-  onDone: (message: string) => void;
+  /** Set false on the schedule drawer where only rescheduling is offered. */
+  allowCancel?: boolean;
+  onDone: (
+    message: string,
+    movedTo?: { unitId: string; date: string; start: number },
+  ) => void;
 };
 
 function CancelForm({ booking, onDone }: Omit<Props, "dates">) {
@@ -99,7 +104,13 @@ function MoveForm({ booking, dates, onDone }: Props) {
         const result = await moveBooking(values);
         if ("error" in result) {
           form.setError("root", { message: result.error });
-        } else onDone(`Moved ${booking.reference}.`);
+        } else {
+          onDone(`Moved ${booking.reference}.`, {
+            unitId: values.unitId,
+            date: values.date,
+            start: values.start,
+          });
+        }
       })}
     >
       <label className="block text-sm font-semibold">
@@ -150,14 +161,17 @@ function MoveForm({ booking, dates, onDone }: Props) {
   );
 }
 
-/** Move or cancel, for admins. */
-export function BookingAdmin(props: Props) {
+/** Move (re-schedule) or cancel, for admins. */
+export function BookingAdmin({ allowCancel = true, ...props }: Props) {
   const [open, setOpen] = useState<"move" | "cancel">();
   if (props.booking.cancelled) return null;
+  const actions = allowCancel
+    ? (["move", "cancel"] as const)
+    : (["move"] as const);
   return (
     <div className="mt-4 space-y-3 border-t pt-3">
       <div className="flex gap-2">
-        {(["move", "cancel"] as const).map((item) => (
+        {actions.map((item) => (
           <Button
             key={item}
             variant="outline"
@@ -165,12 +179,16 @@ export function BookingAdmin(props: Props) {
             aria-expanded={open === item}
             onClick={() => setOpen(open === item ? undefined : item)}
           >
-            {item === "move" ? "Move" : "Cancel booking"}
+            {item === "move"
+              ? allowCancel
+                ? "Move"
+                : "Re-schedule"
+              : "Cancel booking"}
           </Button>
         ))}
       </div>
       {open === "move" && <MoveForm {...props} />}
-      {open === "cancel" && <CancelForm {...props} />}
+      {allowCancel && open === "cancel" && <CancelForm {...props} />}
     </div>
   );
 }

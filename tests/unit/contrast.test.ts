@@ -35,6 +35,7 @@ const sportIds = [
   "badminton",
   "squash",
   "swimming",
+  "cricket",
 ];
 const statuses = ["paid", "pending", "cancelled", "reserved"];
 
