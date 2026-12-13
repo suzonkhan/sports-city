@@ -80,6 +80,16 @@
   --status-reserved: #183b59;
   --status-reserved-bg: #e8eff5;
 
+  /* 3D Live Venue court tiles (calibrated for the dark stadium stage in both themes). */
+  --venue-free: #126b49;
+  --venue-booked: #1e40af;
+  --venue-playing: #9d174d;
+  --venue-ending: #9a4606;
+  --venue-paying: #5b21b6;
+  --venue-blocked: #9f1239;
+  --venue-closed: #334155;
+  --venue-ink: #ffffff;
+
   --radius: 0.625rem;
   --motion-fast: 150ms;
   --motion-base: 250ms;
@@ -208,6 +218,15 @@
   --color-status-reserved: var(--status-reserved);
   --color-status-reserved-bg: var(--status-reserved-bg);
 
+  --color-venue-free: var(--venue-free);
+  --color-venue-booked: var(--venue-booked);
+  --color-venue-playing: var(--venue-playing);
+  --color-venue-ending: var(--venue-ending);
+  --color-venue-paying: var(--venue-paying);
+  --color-venue-blocked: var(--venue-blocked);
+  --color-venue-closed: var(--venue-closed);
+  --color-venue-ink: var(--venue-ink);
+
   --font-sans: var(--font-inter);
   --font-heading: var(--font-jakarta);
 
@@ -265,6 +284,26 @@
   /* Focus rings stay visible on the always-dark areas. */
   .on-stage {
     --ring: var(--electric-bright);
+  }
+
+  /* 3D Live Venue stadium floor glow & perspective helpers. */
+  .venue-stage {
+    background-color: var(--stage-deep);
+    background-image:
+      radial-gradient(
+        900px 480px at 50% 15%,
+        color-mix(in srgb, var(--brand-surface) 42%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        600px 360px at 18% 85%,
+        color-mix(in srgb, var(--electric) 20%, transparent),
+        transparent 70%
+      );
+  }
+
+  .venue-floor {
+    transition: transform 420ms var(--motion-ease);
   }
 
   /* Header glass: a refracting layer under a tinted, blurred layer. */

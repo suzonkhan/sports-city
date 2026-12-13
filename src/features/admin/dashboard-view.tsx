@@ -3,6 +3,7 @@
 import {
   ArrowUpRight,
   Ban,
+  Box,
   CalendarPlus,
   Clock,
   CreditCard,
@@ -107,6 +108,13 @@ export function DashboardView({
           onChange={setTab}
         />
         <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/venue"
+            className="flex items-center gap-2 rounded-full bg-admin-surface px-5 py-2.5 text-sm font-medium text-admin-ink shadow-admin-card transition hover:bg-admin-surface-2"
+          >
+            <Box size={16} aria-hidden="true" />
+            3D live view
+          </Link>
           <Link
             href="/admin/schedule"
             className="flex items-center gap-2 rounded-full bg-admin-nav-active px-5 py-2.5 text-sm font-medium text-admin-nav-active-ink transition hover:scale-[1.02]"

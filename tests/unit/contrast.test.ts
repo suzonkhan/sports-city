@@ -62,6 +62,9 @@ const textPairs: [string, string][] = [
   ["electric-bright", "stage"],
   ...sportIds.map((id): [string, string] => [`sport-${id}`, `sport-${id}-bg`]),
   ...statuses.map((s): [string, string] => [`status-${s}`, `status-${s}-bg`]),
+  ...["free", "booked", "playing", "ending", "paying", "blocked", "closed"].map(
+    (v): [string, string] => ["venue-ink", `venue-${v}`],
+  ),
 ];
 
 // Borders of form controls and focus rings need 3:1.

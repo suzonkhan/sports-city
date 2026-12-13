@@ -3,6 +3,7 @@
 import {
   Banknote,
   BarChart3,
+  Box,
   CalendarRange,
   ChevronDown,
   ChevronsLeft,
@@ -71,6 +72,7 @@ export function AdminSidebar({
     {
       label: "Desk",
       items: [
+        { href: "/admin/venue", label: "Live Venue", icon: Box },
         { href: "/admin/schedule", label: "Schedule", icon: CalendarRange },
         { href: "/admin/lookup", label: "Booking list", icon: Search },
       ],
