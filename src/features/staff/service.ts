@@ -142,6 +142,13 @@ export function walkIn(
   now: Date,
 ): { ok: true; booking: Booking } | Failure {
   const unit = findUnit(request.unitId);
+  if (unit?.area === "field") {
+    return {
+      ok: false,
+      error:
+        "The Anvir Cricket Stadium is booked by the session at /book/stadium.",
+    };
+  }
   if (!unit || !unitSlotStarts(unit).includes(request.start)) {
     return { ok: false, error: "That slot does not exist." };
   }

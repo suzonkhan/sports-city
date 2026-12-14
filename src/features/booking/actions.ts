@@ -12,14 +12,15 @@ import {
   idSchema,
   profileSchema,
   promoSchema,
-  slotSchema,
+  holdSchema,
 } from "@/features/booking/schemas";
 import { updateMemberProfile } from "@/features/booking/profile";
 import {
-  confirmHold,
-  createHold,
+  confirmGroup,
+  createHolds,
   findUnit,
   getHold,
+  holdGroup,
   promoPercent,
 } from "@/features/booking/service";
 import {
@@ -31,16 +32,23 @@ import { readVisitorId, setVisitorId } from "@/features/booking/visitor";
 
 const invalid = { error: "Something in that request was not right." };
 
-export async function holdSlot(input: unknown) {
-  const slot = slotSchema.safeParse(input);
-  if (!slot.success) return invalid;
+/** Holds one slot, or one slot on each of several days, then goes to pay. */
+export async function holdSlots(input: unknown) {
+  const request = holdSchema.safeParse(input);
+  if (!request.success) return invalid;
+  const { items, ...extras } = request.data;
   const visitorId = (await readVisitorId()) || (await setVisitorId());
-  const result = createHold(store, slot.data, visitorId, new Date());
+  const result = createHolds(
+    store,
+    items.map((item) => ({ ...extras, ...item })),
+    visitorId,
+    new Date(),
+  );
   if (!result.ok) {
     refresh();
     return { error: result.error };
   }
-  redirect(`/book/checkout/${result.hold.id}`);
+  redirect(`/book/checkout/${result.holds[0].id}`);
 }
 
 /** For showing the discount; the code is checked again when holding. */
@@ -102,7 +110,7 @@ export async function payDemo(holdId: unknown, shown: unknown) {
   const visitorId = await readVisitorId();
   const customer = store.customers.get(visitorId);
   if (!customer) return { error: "Confirm your mobile number first." };
-  const result = confirmHold(
+  const result = confirmGroup(
     store,
     id.data,
     visitorId,
@@ -114,7 +122,7 @@ export async function payDemo(holdId: unknown, shown: unknown) {
     refresh();
     return { error: result.error };
   }
-  redirect(`/book/confirmed/${result.booking.reference}`);
+  redirect(`/book/confirmed/${result.bookings[0].reference}`);
 }
 
 export async function releaseHold(holdId: unknown) {
@@ -122,7 +130,7 @@ export async function releaseHold(holdId: unknown) {
   const hold =
     id.success && getHold(store, id.data, await readVisitorId(), new Date());
   if (hold) {
-    store.holds.delete(hold.id);
+    for (const item of holdGroup(store, hold)) store.holds.delete(item.id);
     if (hold.rescheduleOf) {
       redirect(`/book/reschedule/${hold.rescheduleOf}?date=${hold.date}`);
     }

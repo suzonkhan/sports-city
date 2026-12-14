@@ -7,12 +7,21 @@ import { PageHero } from "@/components/shared/page-hero";
 import { Button } from "@/components/ui/button";
 import { bookingStore } from "@/data/booking-store";
 import { releaseHold } from "@/features/booking/actions";
-import { BookingSummary } from "@/features/booking/booking-summary";
+import { OrderSummary } from "@/features/booking/order-summary";
 import { Countdown } from "@/features/booking/countdown";
 import { PayPanel } from "@/features/booking/pay-panel";
-import { amountDue, getHold, quote } from "@/features/booking/service";
+import {
+  amountDue,
+  findUnit,
+  getHold,
+  groupTotal,
+  holdGroup,
+} from "@/features/booking/service";
 import { SignInForm } from "@/features/booking/sign-in-form";
 import { readVisitorId } from "@/features/booking/visitor";
+import { StadiumCheckout } from "@/features/stadium/stadium-checkout";
+import { takenByDate } from "@/features/stadium/service";
+import { stadiumSlots } from "@/data/stadium";
 
 export const metadata: Metadata = {
   title: "Confirm and pay",
@@ -49,6 +58,15 @@ async function Checkout({ params }: { params: Promise<{ id: string }> }) {
   }
 
   const customer = bookingStore.customers.get(visitorId);
+  const group = holdGroup(bookingStore, hold);
+  const stadiumDays = group.flatMap((item) => {
+    const slot =
+      findUnit(item.unitId)?.area === "field"
+        ? stadiumSlots.find((s) => s.start === item.start)
+        : undefined;
+    return slot ? [{ date: item.date, slotId: slot.id }] : [];
+  });
+  const session = stadiumDays.length > 0;
   const moving = hold.rescheduleOf
     ? bookingStore.bookings.get(hold.rescheduleOf)
     : undefined;
@@ -59,9 +77,9 @@ async function Checkout({ params }: { params: Promise<{ id: string }> }) {
         <h2 id="summary" className="mb-4 text-xl font-bold">
           {moving ? "Your new time" : "Your booking"}
         </h2>
-        <BookingSummary
+        <OrderSummary
+          items={group}
           pricing={bookingStore.venue}
-          slot={hold}
           paid={moving?.total}
           due={due}
         />
@@ -79,12 +97,22 @@ async function Checkout({ params }: { params: Promise<{ id: string }> }) {
       </section>
       <section className={panel} aria-labelledby="pay">
         <h2 id="pay" className="mb-4 text-xl font-bold">
-          {customer ? "Payment" : "Your mobile number"}
+          {customer || session ? "Payment" : "Your mobile number"}
         </h2>
-        {customer ? (
+        {session ? (
+          <StadiumCheckout
+            holdId={hold.id}
+            matches={stadiumDays}
+            nowMs={now.getTime()}
+            price={bookingStore.venue.rates.stadiumSession}
+            taken={takenByDate(bookingStore, now)}
+            customerName={customer?.name}
+            signIn={<SignInForm />}
+          />
+        ) : customer ? (
           <PayPanel
             holdId={hold.id}
-            total={due ?? quote(bookingStore.venue, hold).total}
+            total={due ?? groupTotal(bookingStore.venue, group)}
             name={customer.name}
           />
         ) : (

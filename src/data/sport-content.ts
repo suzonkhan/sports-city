@@ -1190,7 +1190,7 @@ export const sportLandingContent: Record<string, SportLandingContent> = {
   cricket: {
     heroTitle: "Cricket at ABG Sports City",
     heroSummary:
-      "7 indoor nets, 10 outdoor nets, 3 concrete nets booked by the hour, plus a full-day cricket field. Optional bowling machine for indoor nets.",
+      "7 indoor nets, 10 outdoor nets, 3 concrete nets booked by the hour, plus the Anvir Cricket Stadium. Optional bowling machine for indoor nets.",
     features: {
       eyebrow: "Why visit here",
       title: "Built for players",
@@ -1230,7 +1230,7 @@ export const sportLandingContent: Record<string, SportLandingContent> = {
       { label: "Indoor nets", value: 7 },
       { label: "Outdoor nets", value: 10 },
       { label: "Concrete nets", value: 3 },
-      { label: "Cricket field", value: 1 },
+      { label: "Cricket stadium", value: 1 },
     ],
     community: {
       eyebrow: "Cricket at ABG",
@@ -1326,9 +1326,9 @@ export const sportLandingContent: Record<string, SportLandingContent> = {
       ]),
     },
     prices: {
-      title: "Nets & cricket field",
+      title: "Nets & Anvir Cricket Stadium",
       intro:
-        "Book indoor, outdoor or concrete nets by the hour, or reserve the full-day cricket field online. All prices in BDT.",
+        "Book indoor, outdoor or concrete nets by the hour, or book the Anvir Cricket Stadium by the session for 1 to 6 days. All prices in BDT.",
       cards: [
         {
           meta: "1 hour slot",
@@ -1344,15 +1344,15 @@ export const sportLandingContent: Record<string, SportLandingContent> = {
           ],
         },
         {
-          meta: "Full day (8 AM – 11 PM)",
-          title: "Cricket field",
-          priceLabel: "Day rate",
-          anchorUnit: "/ day",
+          meta: "Three sessions a day",
+          title: "Anvir Cricket Stadium",
+          priceLabel: "Per session",
+          anchorUnit: "/ session",
           summary:
-            "Reserve the cricket field for a full day of matches, tournaments or squad practice.",
+            "Morning, night or day-night sessions for matches, tournaments or squad practice, for up to 6 days in a row.",
           highlights: [
-            "Exclusive full-day field booking",
-            "Instant online confirmation up to 14 days ahead",
+            "50% advance under 4 days; 2 days up front for 4 to 6 days",
+            "Cancel or move a day up to 48 hours before it",
           ],
         },
       ],
@@ -1361,7 +1361,7 @@ export const sportLandingContent: Record<string, SportLandingContent> = {
     },
     videoCta: {
       title: "Step up to the crease.",
-      text: "Book an indoor, outdoor or concrete net by the hour, or reserve the cricket field for the day.",
+      text: "Book an indoor, outdoor or concrete net by the hour, or book the Anvir Cricket Stadium.",
     },
   },
 

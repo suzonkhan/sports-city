@@ -17,6 +17,12 @@ import type {
   Venue,
 } from "@/data/booking-store";
 import { promos } from "@/data/promos";
+import {
+  MAX_HOLD_SLOTS,
+  MAX_STADIUM_SLOTS,
+} from "@/features/booking/hold-limits";
+import { stadiumSlots } from "@/data/stadium";
+import { matchTaken } from "@/features/stadium/occupancy";
 import { units, type BookableSportId, type Unit } from "@/data/units";
 import {
   chosenAddOns,
@@ -40,8 +46,8 @@ export function clash(slot: SlotRef, unit: Unit, other: SlotRef) {
   return (
     slot.date === other.date &&
     unit.resources.some((r) => otherUnit.resources.includes(r)) &&
-    slot.start < other.start + unitSlotMinutes(otherUnit) &&
-    other.start < slot.start + unitSlotMinutes(unit)
+    slot.start < other.start + unitSlotMinutes(otherUnit, other.start) &&
+    other.start < slot.start + unitSlotMinutes(unit, slot.start)
   );
 }
 
@@ -65,7 +71,7 @@ export function offSale(venue: Venue, slot: SlotRef, unit: Unit) {
       item.date === slot.date &&
       shares(item.resources, unit.resources) &&
       slot.start < item.to &&
-      item.from < slot.start + unitSlotMinutes(unit),
+      item.from < slot.start + unitSlotMinutes(unit, slot.start),
   );
   return (
     block && { closed: false as const, reason: block.reason, id: block.id }
@@ -82,6 +88,21 @@ export function isTaken(
   moving?: string,
 ) {
   const unit = findUnit(slot.unitId)!;
+  // The stadium is sold by the session, with overlapping sessions excluded.
+  if (unit.area === "field") {
+    const session = stadiumSlots.find((item) => item.start === slot.start);
+    return (
+      Boolean(offSale(store.venue, slot, unit)) ||
+      !session ||
+      matchTaken(store, { date: slot.date, slotId: session.id }) ||
+      [...store.holds.values()].some(
+        (hold) =>
+          hold.visitorId !== visitorId &&
+          hold.expiresAt > now.getTime() &&
+          clash(slot, unit, hold),
+      )
+    );
+  }
   // A pool takes many swimmers at once, so only the admin can close a slot.
   if (unit.sport === "swimming")
     return Boolean(offSale(store.venue, slot, unit));
@@ -102,6 +123,10 @@ export function isTaken(
 
 export type SlotOffer = {
   start: number;
+  /** Length when sessions differ, as at the stadium. */
+  minutes?: number;
+  /** Shown instead of the time, as at the stadium. */
+  label?: string;
   price: number;
   taken: boolean;
   /** The time the booking being moved already has. */
@@ -152,6 +177,10 @@ export function availability(
           const current = moving ? sameSlot(slot, moving) : false;
           return {
             start,
+            ...(unit.area === "field" && {
+              minutes: unitSlotMinutes(unit, start),
+              label: stadiumSlots.find((item) => item.start === start)?.name,
+            }),
             price: slotPrice(unit, query.date, start, store.venue),
             current,
             taken:
@@ -201,18 +230,26 @@ export function promoPercent(code = "") {
   return Object.hasOwn(promos, key) ? promos[key] : 0;
 }
 
-export function createHold(
+type HoldRequest = SlotRef & {
+  rackets: number;
+  swimmers?: Swimmers;
+  addOns?: string[];
+  promo?: string;
+  rescheduleOf?: string;
+};
+
+/** Checks one requested slot and works out what its hold would carry. */
+function prepareHold(
   store: BookingStore,
-  request: SlotRef & {
-    rackets: number;
-    swimmers?: Swimmers;
-    addOns?: string[];
-    promo?: string;
-    rescheduleOf?: string;
-  },
+  request: HoldRequest,
   visitorId: string,
   now: Date,
-): { ok: true; hold: Hold } | Failure {
+):
+  | {
+      ok: true;
+      fields: Omit<Hold, "id" | "visitorId" | "expiresAt" | "groupId">;
+    }
+  | Failure {
   const unit = findUnit(request.unitId);
   if (!unit || !unitSlotStarts(unit).includes(request.start)) {
     return fail("That slot does not exist.");
@@ -257,28 +294,110 @@ export function createHold(
   if (isTaken(store, request, visitorId, now, moving?.reference)) {
     return fail(gone);
   }
+  return {
+    ok: true,
+    fields: {
+      unitId: unit.id,
+      date: request.date,
+      start: request.start,
+      rackets,
+      swimmers,
+      addOns,
+      promo,
+      rescheduleOf: moving?.reference,
+    },
+  };
+}
 
-  // One hold per visitor, and drop anyone's that ran out.
+/**
+ * Holds every requested slot for 10 minutes, or none. Several slots are
+ * several slots of one order and share a group id.
+ */
+export function createHolds(
+  store: BookingStore,
+  requests: HoldRequest[],
+  visitorId: string,
+  now: Date,
+): { ok: true; holds: Hold[] } | Failure {
+  if (requests.length < 1 || requests.length > MAX_HOLD_SLOTS) {
+    return fail(`Choose 1 to ${MAX_HOLD_SLOTS} slots.`);
+  }
+  if (requests.length > 1) {
+    if (requests.some((item) => item.rescheduleOf)) {
+      return fail("A booking is moved one day at a time.");
+    }
+    const stadium = requests.map(
+      (item) => findUnit(item.unitId)?.area === "field",
+    );
+    if (stadium.some((x) => x !== stadium[0])) {
+      return fail("Stadium sessions and nets are booked separately.");
+    }
+    if (stadium[0] && requests.length > MAX_STADIUM_SLOTS) {
+      return fail(`Choose up to ${MAX_STADIUM_SLOTS} stadium sessions.`);
+    }
+    for (let i = 0; i < requests.length; i++) {
+      for (let j = i + 1; j < requests.length; j++) {
+        const a = findUnit(requests[i].unitId);
+        const b = findUnit(requests[j].unitId);
+        if (a && b && clash(requests[i], a, requests[j])) {
+          return fail("Two of the chosen slots overlap.");
+        }
+      }
+    }
+    const sports = new Set(
+      requests.map((item) => findUnit(item.unitId)?.sport),
+    );
+    if (sports.size !== 1) return fail("Choose one sport at a time.");
+  }
+  const prepared = [];
+  for (const request of requests) {
+    const result = prepareHold(store, request, visitorId, now);
+    if (!result.ok) return result;
+    prepared.push(result.fields);
+  }
+
+  // One order per visitor, and drop anyone's that ran out.
   for (const [id, hold] of store.holds) {
     if (hold.visitorId === visitorId || hold.expiresAt <= now.getTime()) {
       store.holds.delete(id);
     }
   }
-  const hold: Hold = {
-    id: randomUUID(),
-    visitorId,
-    unitId: unit.id,
-    date: request.date,
-    start: request.start,
-    rackets,
-    swimmers,
-    addOns,
-    promo,
-    expiresAt: now.getTime() + HOLD_MINUTES * 60_000,
-    rescheduleOf: moving?.reference,
-  };
-  store.holds.set(hold.id, hold);
-  return { ok: true, hold };
+  const groupId = prepared.length > 1 ? randomUUID() : undefined;
+  const holds = prepared.map((fields): Hold => {
+    const hold: Hold = {
+      ...fields,
+      id: randomUUID(),
+      visitorId,
+      expiresAt: now.getTime() + HOLD_MINUTES * 60_000,
+      groupId,
+    };
+    store.holds.set(hold.id, hold);
+    return hold;
+  });
+  return { ok: true, holds };
+}
+
+export function createHold(
+  store: BookingStore,
+  request: HoldRequest,
+  visitorId: string,
+  now: Date,
+): { ok: true; hold: Hold } | Failure {
+  const result = createHolds(store, [request], visitorId, now);
+  return result.ok ? { ok: true, hold: result.holds[0] } : result;
+}
+
+/** Holds made together with this one, soonest day first. */
+export function holdGroup(store: BookingStore, hold: Hold) {
+  const group = hold.groupId
+    ? [...store.holds.values()].filter(
+        (item) =>
+          item.groupId === hold.groupId && item.visitorId === hold.visitorId,
+      )
+    : [hold];
+  return group.sort(
+    (a, b) => a.date.localeCompare(b.date) || a.start - b.start,
+  );
 }
 
 /** Only the visitor who made a hold can see it, and only while it lasts. */
@@ -393,4 +512,114 @@ export function confirmHold(
   store.bookings.set(booking.reference, booking);
   store.holds.delete(holdId);
   return { ok: true, booking };
+}
+
+/** The days paid together in one checkout, soonest first. */
+export const bookingGroup = (store: BookingStore, booking: Booking) =>
+  booking.groupId
+    ? [...store.bookings.values()]
+        .filter(
+          (item) =>
+            item.groupId === booking.groupId &&
+            item.customer.phone === booking.customer.phone,
+        )
+        .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start)
+    : [booking];
+
+/** What one checkout of several days costs, by each day's own price. */
+export const groupTotal = (pricing: Pricing, holds: Hold[]) =>
+  holds.reduce((sum, hold) => sum + quote(pricing, hold).total, 0);
+
+/**
+ * Pays every day of an order or none. A single day is an ordinary booking; a
+ * second press of the pay button returns the same bookings.
+ */
+export function confirmGroup(
+  store: BookingStore,
+  holdId: string,
+  visitorId: string,
+  customer: Customer,
+  now: Date,
+  shown?: number,
+): { ok: true; bookings: Booking[] } | Failure {
+  const done = [...store.bookings.values()].find(
+    (b) => b.holdId === holdId && b.visitorId === visitorId,
+  );
+  if (done) return { ok: true, bookings: bookingGroup(store, done) };
+
+  const first = getHold(store, holdId, visitorId, now);
+  if (!first) return fail(expired);
+  const group = holdGroup(store, first);
+  if (group.length === 1) {
+    const result = confirmHold(store, holdId, visitorId, customer, now, shown);
+    return result.ok ? { ok: true, bookings: [result.booking] } : result;
+  }
+  for (const hold of group) {
+    if (!getHold(store, hold.id, visitorId, now)) return fail(expired);
+    if (!isBookableTime(hold.date, hold.start, now)) {
+      return fail("That time can no longer be booked.");
+    }
+    if (isTaken(store, hold, visitorId, now)) return fail(gone);
+  }
+  if (shown !== undefined && shown !== groupTotal(store.venue, group)) {
+    return fail("The price has changed. Check the new amount and pay again.");
+  }
+  const groupId = randomUUID();
+  const bookings: Booking[] = [];
+  for (const hold of group) {
+    const result = confirmHold(store, hold.id, visitorId, customer, now);
+    if (!result.ok) return result;
+    result.booking.groupId = groupId;
+    bookings.push(result.booking);
+  }
+  return { ok: true, bookings };
+}
+
+/** A chosen day, as shown in the order beside the slots. */
+export type BasketItem = {
+  unitId: string;
+  date: string;
+  start: number;
+  unitName: string;
+  area?: Unit["area"];
+  /** Session name, as at the stadium. */
+  label?: string;
+  minutes: number;
+  price: number;
+  /** Taken since it was chosen. */
+  taken: boolean;
+};
+
+/** The chosen days that still exist and can still be booked. */
+export function describeBasket(
+  store: BookingStore,
+  picks: SlotRef[],
+  visitorId: string,
+  now: Date,
+  moving?: string,
+): BasketItem[] {
+  return picks.flatMap((pick) => {
+    const unit = findUnit(pick.unitId);
+    if (
+      !unit ||
+      !unitSlotStarts(unit).includes(pick.start) ||
+      !isBookableTime(pick.date, pick.start, now)
+    ) {
+      return [];
+    }
+    return [
+      {
+        ...pick,
+        unitName: unit.name,
+        area: unit.area,
+        label:
+          unit.area === "field"
+            ? stadiumSlots.find((item) => item.start === pick.start)?.name
+            : undefined,
+        minutes: unitSlotMinutes(unit, pick.start),
+        price: slotPrice(unit, pick.date, pick.start, store.venue),
+        taken: isTaken(store, pick, visitorId, now, moving),
+      },
+    ];
+  });
 }

@@ -67,7 +67,7 @@ export const rates = z.object({
   cricketIndoor: price,
   cricketOutdoor: price,
   cricketConcrete: price,
-  cricketField: price,
+  stadiumSession: price,
   basketballFull: bands,
   basketballHalf: bands,
   racket: price,
@@ -84,3 +84,10 @@ export const staffActive = z.object({
   staffId: z.string().min(1).max(40),
   active: z.boolean(),
 });
+
+export const stadiumThreshold = z.object({
+  reference: referenceSchema,
+  hours: z.int().min(1).max(336),
+});
+
+export const stadiumReminders = z.object({});

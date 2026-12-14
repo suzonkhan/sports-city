@@ -30,16 +30,18 @@ import {
 } from "@/features/booking/rules";
 import {
   availability,
+  describeBasket,
   findUnit,
   promoPercent,
 } from "@/features/booking/service";
+import { parsePicks, PICK_PARAM, pickKey } from "@/features/booking/basket";
 import { SlotPicker } from "@/features/booking/slot-picker";
 import { readVisitorId } from "@/features/booking/visitor";
 import { formatBdt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export type BoardQuery = Partial<
-  Record<"sport" | "date" | "time" | "court", string | string[]>
+  Record<"sport" | "date" | "time" | "court" | "pick", string | string[]>
 >;
 
 const single = (value?: string | string[]) =>
@@ -67,14 +69,14 @@ const sportCards: Record<
   basketball: { icon: Basketball, detail: "Full or half" },
   squash: { icon: CircleDot, detail: count("squash", "courts") },
   swimming: { icon: Waves, detail: count("swimming", "pool") },
-  cricket: { icon: Trophy, detail: "20 nets, 1 field" },
+  cricket: { icon: Trophy, detail: "20 nets and the stadium" },
 };
 
 const cricketAreas: { id: NonNullable<Unit["area"]>; label: string }[] = [
   { id: "indoor", label: "Indoor" },
   { id: "outdoor", label: "Outdoor" },
   { id: "concrete", label: "Concrete" },
-  { id: "field", label: "Field" },
+  { id: "field", label: "Stadium" },
 ];
 
 const segmented = {
@@ -119,9 +121,21 @@ export async function BookingBoard({
         ? cricketAreas.find((a) => a.id === wanted)?.id
         : undefined;
 
+  // The days chosen so far ride along in the address, whichever day is shown.
+  const basket = describeBasket(
+    bookingStore,
+    parsePicks(query.pick).filter(
+      (pick) => findUnit(pick.unitId)?.sport === sport.id,
+    ),
+    visitorId,
+    now,
+    moving?.reference,
+  );
   const href = (change: Record<string, string>) => {
     const next = { sport: sport.id, date, time, ...change };
-    return `${base}?${new URLSearchParams(next)}`;
+    const params = new URLSearchParams(next);
+    for (const item of basket) params.append(PICK_PARAM, pickKey(item));
+    return `${base}?${params}`;
   };
 
   const offers = availability(
@@ -134,6 +148,7 @@ export async function BookingBoard({
     slots: offer.slots.filter(
       (slot) =>
         offer.slotMinutes >= 900 ||
+        offer.area === "field" ||
         time === "all" ||
         (time === "evening") === slot.start >= PEAK_FROM,
     ),
@@ -290,6 +305,15 @@ export async function BookingBoard({
                       {day}
                     </span>
                     <span className="text-[0.6875rem]">{month}</span>
+                    {basket.some((pick) => pick.date === item) && (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className="mt-0.5 size-1.5 rounded-full bg-electric"
+                        />
+                        <span className="sr-only">, chosen</span>
+                      </>
+                    )}
                     {weekend && <span className="sr-only">, weekend</span>}
                   </>
                 ),
@@ -300,7 +324,7 @@ export async function BookingBoard({
 
         {left ? (
           <SlotPicker
-            key={`${base}-${sport.id}-${date}-${time}-${court}`}
+            key={`${base}-${sport.id}`}
             moving={
               moving && {
                 reference: moving.reference,
@@ -319,6 +343,9 @@ export async function BookingBoard({
             sport={sport.id}
             date={date}
             offers={offers}
+            basket={basket}
+            base={base}
+            query={{ sport: sport.id, date, time, ...(court && { court }) }}
             racketRate={bookingStore.venue.rates.racket}
             rates={bookingStore.venue.rates}
           />

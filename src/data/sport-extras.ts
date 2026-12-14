@@ -182,12 +182,12 @@ export const sportExtras: Record<string, SportExtras> = {
   cricket: {
     faqs: [
       bookAhead(
-        "Nets are 1 hour from 8:00 AM to 10:00 PM; the cricket field is booked per full day.",
+        "Nets are 1 hour from 8:00 AM to 10:00 PM; the Anvir Cricket Stadium is booked by the session.",
       ),
       {
-        question: "What nets and field options are available?",
+        question: "What nets and stadium options are available?",
         answer:
-          "7 indoor nets (BDT 3,500/hr), 10 outdoor nets (BDT 3,000/hr), 3 concrete nets (BDT 2,000/hr), and 1 full-day cricket field (BDT 70,000/day).",
+          "7 indoor nets (BDT 3,500/hr), 10 outdoor nets (BDT 3,000/hr), 3 concrete nets (BDT 2,000/hr), and the Anvir Cricket Stadium (BDT 120,000 per session: Morning, Night or Day-night).",
       },
       {
         question: "Can I add a bowling machine?",

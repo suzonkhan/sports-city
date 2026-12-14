@@ -21,7 +21,7 @@ export type Unit = {
   /** Padel courts and cricket nets are filtered by area/surface. */
   area?: "indoor" | "outdoor" | "concrete" | "field";
   rate: RateKey;
-  /** Optional duration override (e.g. full-day cricket field). */
+  /** Optional duration override (the Anvir Cricket Stadium, sold at /book/stadium). */
   slotMinutes?: number;
   /** Floor space used. Units that share any cannot be booked together. */
   resources: string[];
@@ -118,10 +118,10 @@ export const units: Unit[] = [
   {
     id: "cricket-field-1",
     sport: "cricket",
-    name: "Cricket field",
+    name: "Anvir Cricket Stadium",
     area: "field",
-    rate: "cricketField",
-    slotMinutes: 15 * 60,
+    rate: "stadiumSession",
+    slotMinutes: 8 * 60,
     resources: ["cricket-field-1"],
   },
 ];

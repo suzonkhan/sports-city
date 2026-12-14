@@ -29,7 +29,11 @@ const standardRates = [
   { name: "cricketIndoor", label: "Cricket indoor net", unit: "1 h slot" },
   { name: "cricketOutdoor", label: "Cricket outdoor net", unit: "1 h slot" },
   { name: "cricketConcrete", label: "Cricket concrete net", unit: "1 h slot" },
-  { name: "cricketField", label: "Cricket field", unit: "Full day" },
+  {
+    name: "stadiumSession",
+    label: "Anvir Cricket Stadium",
+    unit: "Per session",
+  },
   { name: "racket", label: "Padel racket rental", unit: "Per slot" },
 ] as const;
 

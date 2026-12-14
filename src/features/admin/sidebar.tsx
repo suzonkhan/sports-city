@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   Search,
   ShieldBan,
+  Trophy,
   Users,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
@@ -86,6 +87,12 @@ export function AdminSidebar({
           icon: ShieldBan,
           adminOnly: true,
           badge: closuresCount,
+        },
+        {
+          href: "/admin/stadium",
+          label: "Cricket stadium",
+          icon: Trophy,
+          adminOnly: true,
         },
         {
           href: "/admin/prices",

@@ -7,7 +7,13 @@ import { PageHero } from "@/components/shared/page-hero";
 import { QrCode } from "@/components/shared/qr-code";
 import { Button } from "@/components/ui/button";
 import { bookingStore } from "@/data/booking-store";
-import { BookingSummary } from "@/features/booking/booking-summary";
+import { bookingGroup, findUnit } from "@/features/booking/service";
+import {
+  formatDay,
+  formatSlot,
+  unitSlotMinutes,
+} from "@/features/booking/rules";
+import { OrderSummary } from "@/features/booking/order-summary";
 import {
   ensureDemoMember,
   gatePassVerification,
@@ -46,6 +52,9 @@ async function Receipt({ params }: { params: Promise<{ reference: string }> }) {
   }
 
   const { token, qrPayload } = gatePassVerification(booking);
+  const others = bookingGroup(bookingStore, booking).filter(
+    (item) => item.reference !== booking.reference,
+  );
 
   return (
     <div className="rounded-xl border bg-card p-6">
@@ -83,12 +92,40 @@ async function Receipt({ params }: { params: Promise<{ reference: string }> }) {
         <p className="mt-4 font-semibold">Your booking has moved.</p>
       )}
       <div className="mt-6">
-        <BookingSummary
+        <OrderSummary
+          items={[booking]}
           pricing={booking.pricing}
-          slot={booking}
           paid={booking.total}
         />
       </div>
+      {others.length > 0 && (
+        <section aria-labelledby="also" className="mt-6">
+          <h2 id="also" className="mb-2 font-bold">
+            Other days in this order
+          </h2>
+          <ul className="space-y-2 text-sm">
+            {others.map((item) => {
+              const unit = findUnit(item.unitId)!;
+              return (
+                <li key={item.reference}>
+                  <Link
+                    href={`/book/confirmed/${item.reference}`}
+                    className="font-semibold underline"
+                  >
+                    {item.reference}
+                  </Link>{" "}
+                  · {formatDay(item.date)}, {unit.name},{" "}
+                  {formatSlot(
+                    unit.sport,
+                    item.start,
+                    unitSlotMinutes(unit, item.start),
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       <p className="mt-4 text-sm text-muted-foreground">
         Booked for {booking.customer.name}, mobile ending{" "}
         {booking.customer.phone.slice(-3)}.

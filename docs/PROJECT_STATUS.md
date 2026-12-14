@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-13.
+Updated 2026-12-14.
 
 ## Roadmap
 
@@ -27,10 +27,12 @@ Competitor notes and ideas awaiting a choice are in `REFERENCE_ISD.md`.
 
 ## Needs venue confirmation
 
+- Anvir Cricket Stadium (added 2026-12-14, rules in `BUSINESS_RULES.md`): the "day night" 9 PM to 11:30 PM session overlaps Night, so check the times; how "after the first match" advances work; whether a missed payment cancels days; the refund on a customer cancel.
+
 - Add-on items and prices, and the `ARENA10` promo code and its terms.
 - Badminton court count (12, handwritten).
 - Squash building name (typed "Zulcan", handwritten note differs).
-- Swimming 1 h online booking is per person (kid 500, adult 800, family pass 2,000; no capacity limit yet); Cricket has 7 indoor nets (3,500/hr + 4,500/hr bowling machine), 10 outdoor nets (3,000/hr), 3 concrete nets (2,000/hr), and 1 field (70,000/day). Boxing remains enquiry-only with courts and prices unknown.
+- Swimming 1 h online booking is per person (kid 500, adult 800, family pass 2,000; no capacity limit yet); Cricket has 7 indoor nets (3,500/hr + 4,500/hr bowling machine), 10 outdoor nets (3,000/hr), 3 concrete nets (2,000/hr),, and the Anvir Cricket Stadium (120,000 per session). Boxing remains enquiry-only with courts and prices unknown.
 - Single padel court price.
 - Football and basketball prices are marked proposed.
 - Floodlit price start time; weekend days.
@@ -54,6 +56,8 @@ Database and ORM, SMS provider, payment gateway, hosting.
 - Staff account names show on the sign-in page.
 
 ## Known issues and technical debt
+
+- Stadium reminder emails are only queued in an in-memory outbox, and only when a stadium page is opened. Production needs a scheduler and an email provider. Stadium bookings are not in the schedule, 3D view or reports yet.
 
 - About a quarter of slots show as Booked from invented sample data. Those have no customer record, but a ball boy can still be assigned.
 - `pnpm` on the development machine resolves to an unconfigured nvm shim.

@@ -4,6 +4,7 @@
  */
 import { seedBallBoys, type BallBoy } from "@/data/ball-boys";
 import { defaultRates, type Rates } from "@/data/rates";
+import type { StadiumBooking, StadiumMail } from "@/data/stadium";
 import { seedStaff, type StaffAccount } from "@/data/staff";
 import type { BookableSportId } from "@/data/units";
 
@@ -96,6 +97,8 @@ export type Hold = SlotRef &
     expiresAt: number;
     /** Reference of the booking this hold would move. */
     rescheduleOf?: string;
+    /** Holds made together, for several days in one checkout. */
+    groupId?: string;
   };
 
 export type Booking = SlotRef &
@@ -106,6 +109,8 @@ export type Booking = SlotRef &
     /** What has been paid. A move to a cheaper time does not lower it. */
     total: number;
     customer: Customer;
+    /** Bookings paid together in one checkout share this. */
+    groupId?: string;
     /** Customers may move a booking once. */
     rescheduled?: boolean;
     /** Staff member who took cash for it. Absent for online bookings. */
@@ -133,6 +138,7 @@ export type BookingStore = {
   /** Wrong staff passcodes, counted to slow guessing. */
   staffLock: { failures: number; since: number };
   venue: Venue;
+  stadium: { bookings: Map<string, StadiumBooking>; outbox: StadiumMail[] };
   staff: StaffAccount[];
   ballBoys: BallBoy[];
   /** Ball boy id by slot key, for slots an admin has staffed. */
@@ -167,6 +173,7 @@ export function createStore(
       closedUnits: new Set(),
       blocks: [],
     },
+    stadium: { bookings: new Map(), outbox: [] },
     staff: structuredClone(seedStaff),
     ballBoys: structuredClone(seedBallBoys),
     ballBoyAssignments: new Map(),
@@ -188,5 +195,6 @@ store.venue.rates = {
   ...store.venue.rates,
 };
 store.profiles ??= new Map();
+store.stadium ??= { bookings: new Map(), outbox: [] };
 
 export const bookingStore = store;

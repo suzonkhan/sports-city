@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, Minus, Plus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { RollingNumber } from "@/components/motion/rolling-number";
@@ -8,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import type { Rates } from "@/data/rates";
 import type { Swimmers } from "@/data/booking-store";
 import { bookableSports, type BookableSportId } from "@/data/units";
-import { holdSlot } from "@/features/booking/actions";
+import { holdSlots } from "@/features/booking/actions";
+import { pickHref, togglePick } from "@/features/booking/basket";
 import {
   availableAddOns,
   chosenAddOns,
@@ -24,7 +26,7 @@ import {
   swimmerPrice,
 } from "@/features/booking/rules";
 import { PromoField, type Promo } from "@/features/booking/promo-field";
-import type { UnitOffer } from "@/features/booking/service";
+import type { BasketItem, UnitOffer } from "@/features/booking/service";
 import { formatBdt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -39,10 +41,18 @@ export function SlotPicker({
   moving,
   racketRate,
   rates,
+  basket,
+  base,
+  query,
 }: {
   sport: BookableSportId;
   date: string;
   offers: UnitOffer[];
+  /** The slots chosen so far, kept in the page address. */
+  basket: BasketItem[];
+  base: string;
+  /** The page's own parameters, for building the next address. */
+  query: Record<string, string>;
   racketRate: number;
   rates: Pick<Rates, "swimming" | "swimmingKid" | "swimmingFamily">;
   moving?: {
@@ -54,7 +64,6 @@ export function SlotPicker({
     promo?: Promo;
   };
 }) {
-  const [picked, setPicked] = useState<{ unitId: string; start: number }>();
   const [rackets, setRackets] = useState(moving?.rackets ?? 0);
   const [swimmers, setSwimmers] = useState(moving?.swimmers ?? defaultSwimmers);
   const [gear, setGear] = useState(moving?.addOns ?? []);
@@ -62,42 +71,62 @@ export function SlotPicker({
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
-  const unit = offers.find((offer) => offer.id === picked?.unitId);
-  const slot = unit?.slots.find(
-    (item) => item.start === picked?.start && !item.taken,
-  );
+  const router = useRouter();
+  const [moving_, startNav] = useTransition();
+  const days = basket.length;
+  const first = basket[0];
+  const isStadium = (id: string) =>
+    [...offers, ...basket].some(
+      (item) =>
+        ("id" in item ? item.id : item.unitId) === id && item.area === "field",
+    );
+  const toggle = (unitId: string, start: number, on = date) => {
+    const result = togglePick(
+      basket.map(({ unitId, date, start }) => ({ unitId, date, start })),
+      { unitId, date: on, start },
+      { single: Boolean(moving), isStadium },
+    );
+    setError(result.note);
+    startNav(() =>
+      router.replace(pickHref(base, query, result.picks), { scroll: false }),
+    );
+  };
   // Gear depends on the area, so a mixed list offers none until one is chosen.
   const area =
-    unit?.area ??
+    first?.area ??
     (offers.every((offer) => offer.area === offers[0]?.area)
       ? offers[0]?.area
       : undefined);
-  const duration = unit
-    ? unit.slotMinutes
-    : (offers[0]?.slotMinutes ?? slotMinutes(sport));
+  const duration =
+    first?.minutes ?? offers[0]?.slotMinutes ?? slotMinutes(sport);
   const sportAddOns = availableAddOns(sport, area);
   const swimming = sport === "swimming";
   const swimmerTotal = swimmerPrice(swimmers, rates);
   const swimmerCount = swimmers.kids + swimmers.adults + swimmers.families;
   const extra = sport === "padel" ? rackets * racketRate : 0;
   const chosenGear = chosenAddOns(sport, gear, area);
-  const court = swimming ? swimmerTotal : (slot?.price ?? 0);
-  const discount = slot ? discountOn(court, promo?.percent ?? 0) : 0;
-  const total = slot
-    ? (swimming ? swimmerTotal : slot.price) +
-      extra +
-      chosenGear.reduce((sum, item) => sum + item.price, 0) -
-      discount
-    : 0;
+  const gearPrice = chosenGear.reduce((sum, item) => sum + item.price, 0);
+  // Every day carries the same extras, so each day is priced on its own.
+  const courtOf = (item: BasketItem) => (swimming ? swimmerTotal : item.price);
+  const court = basket.reduce((sum, item) => sum + courtOf(item), 0);
+  const discount = basket.reduce(
+    (sum, item) => sum + discountOn(courtOf(item), promo?.percent ?? 0),
+    0,
+  );
+  const total = court + (extra + gearPrice) * days - discount;
+  const anyTaken = basket.some((item) => item.taken);
   const sportName = bookableSports.find((item) => item.id === sport)!.name;
   const due = moving ? Math.max(0, total - moving.paid) : total;
 
   const proceed = () =>
     startTransition(async () => {
       setError(undefined);
-      const result = await holdSlot({
-        ...picked,
-        date,
+      const result = await holdSlots({
+        items: basket.map(({ unitId, date, start }) => ({
+          unitId,
+          date,
+          start,
+        })),
         rackets,
         ...(swimming && { swimmers }),
         addOns: gear,
@@ -111,11 +140,17 @@ export function SlotPicker({
     <Button
       size="lg"
       className={cn(primary, "w-full")}
-      disabled={!slot || pending || (swimming && swimmerCount < 1)}
+      disabled={
+        days === 0 ||
+        anyTaken ||
+        pending ||
+        moving_ ||
+        (swimming && swimmerCount < 1)
+      }
       onClick={proceed}
     >
       {pending
-        ? "Holding your slot…"
+        ? "Holding your slots…"
         : moving
           ? "Continue"
           : "Continue to payment"}
@@ -142,24 +177,19 @@ export function SlotPicker({
                 </summary>
                 <ul className="grid grid-cols-2 gap-2 px-4 pb-4 sm:grid-cols-4 xl:grid-cols-5">
                   {offer.slots.map((item) => {
-                    const chosen =
-                      picked?.unitId === offer.id &&
-                      picked.start === item.start &&
-                      !item.taken;
+                    const chosen = basket.some(
+                      (pick) =>
+                        pick.unitId === offer.id &&
+                        pick.date === date &&
+                        pick.start === item.start,
+                    );
                     return (
                       <li key={item.start}>
                         <button
                           type="button"
                           disabled={item.taken}
                           aria-pressed={chosen}
-                          onClick={() => {
-                            setPicked(
-                              chosen
-                                ? undefined
-                                : { unitId: offer.id, start: item.start },
-                            );
-                            setError(undefined);
-                          }}
+                          onClick={() => toggle(offer.id, item.start)}
                           className={cn(
                             "w-full rounded-lg border px-2 py-2 text-center",
                             item.taken && "border-dashed text-muted-foreground",
@@ -171,9 +201,10 @@ export function SlotPicker({
                         >
                           <span className="sr-only">{offer.name}, </span>
                           <span className="block text-sm font-semibold">
-                            {offer.slotMinutes >= 900
-                              ? "Full day"
-                              : formatTime(item.start)}
+                            {item.label ??
+                              (offer.slotMinutes >= 900
+                                ? "Full day"
+                                : formatTime(item.start))}
                           </span>
                           <span className="block text-xs">
                             {item.current
@@ -197,7 +228,7 @@ export function SlotPicker({
 
       <aside
         aria-label="Your booking"
-        className="overflow-hidden rounded-xl border bg-card lg:sticky lg:top-24 lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto"
+        className="overflow-hidden rounded-xl border bg-card"
       >
         <div className="on-stage bg-stage-deep p-5 text-stage-foreground">
           <div className="flex items-start justify-between gap-3">
@@ -205,35 +236,66 @@ export function SlotPicker({
               Your booking
             </h2>
             <span className="rounded-md bg-stage px-2 py-1 text-xs font-bold whitespace-nowrap text-stage-foreground">
-              {duration >= 900 ? "Full day" : `${duration} min`}
+              {days > 1
+                ? `${days} slots`
+                : area === "field"
+                  ? "Session"
+                  : duration >= 900
+                    ? "Full day"
+                    : `${duration} min`}
             </span>
           </div>
           <p className="mt-1 font-heading text-lg font-bold">
-            {unit && slot ? unit.name : "Choose a time"}
+            {first
+              ? days > 1
+                ? "Your slots"
+                : first.unitName
+              : "Choose a time"}
           </p>
           <p className="text-sm text-stage-muted-foreground">
-            {sportName}, {formatDay(date)}
+            {sportName}
+            {moving ? `, ${formatDay(date)}` : ""}
           </p>
         </div>
 
         <div className="space-y-4 p-5">
-          {unit && slot && (
-            <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted py-1 pr-1 pl-3">
-              <p className="text-sm font-semibold">
-                {formatSlot(sport, slot.start, duration)}
-              </p>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Clear the chosen time"
-                onClick={() => setPicked(undefined)}
-              >
-                <X aria-hidden="true" />
-              </Button>
-            </div>
+          {days > 0 && (
+            <ul aria-label="Chosen slots" className="space-y-2">
+              {basket.map((item) => (
+                <li
+                  key={`${item.date}-${item.start}`}
+                  className="flex items-center justify-between gap-2 rounded-lg border bg-muted py-1 pr-1 pl-3"
+                >
+                  <p className="min-w-0 text-sm">
+                    <span className="block font-semibold">
+                      {formatDay(item.date)}
+                      {item.taken && " (taken)"}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      {item.unitName},{" "}
+                      {formatSlot(sport, item.start, item.minutes)}
+                    </span>
+                  </p>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Remove ${formatDay(item.date)}`}
+                    onClick={() => toggle(item.unitId, item.start, item.date)}
+                  >
+                    <X aria-hidden="true" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {!moving && days > 0 && (
+            <p className="text-xs text-muted-foreground">
+              Pick more slots, here or on another day in the calendar. Up to{" "}
+              {area === "field" ? 6 : 12} slots.
+            </p>
           )}
 
-          {swimming && unit && slot && !moving && (
+          {swimming && days > 0 && !moving && (
             <fieldset className="space-y-2">
               <legend className="mb-2 text-xs font-bold tracking-widest text-muted-foreground uppercase">
                 Who is swimming?
@@ -373,12 +435,15 @@ export function SlotPicker({
               <PromoField applied={promo} onApply={setPromo} />
             </>
           )}
-          {!moving && sport !== "padel" && sportAddOns.length === 0 && (
-            <PromoField applied={promo} onApply={setPromo} />
-          )}
+          {!moving &&
+            sport !== "padel" &&
+            sportAddOns.length === 0 &&
+            area !== "field" && (
+              <PromoField applied={promo} onApply={setPromo} />
+            )}
 
           <div aria-live="polite">
-            {unit && slot ? (
+            {days > 0 ? (
               <dl className="space-y-2 border-t pt-3 text-sm">
                 {swimming ? (
                   (
@@ -393,30 +458,36 @@ export function SlotPicker({
                       <div key={label} className="flex justify-between">
                         <dt className="text-muted-foreground">
                           {label} × {qty}
+                          {days > 1 && ` × ${days} slots`}
                         </dt>
                         <dd className="tabular-nums">
-                          {formatBdt(qty * price)}
+                          {formatBdt(qty * price * days)}
                         </dd>
                       </div>
                     ))
                 ) : (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">Court hire</dt>
-                    <dd className="tabular-nums">{formatBdt(slot.price)}</dd>
+                    <dt className="text-muted-foreground">
+                      Court hire{days > 1 && ` × ${days} slots`}
+                    </dt>
+                    <dd className="tabular-nums">{formatBdt(court)}</dd>
                   </div>
                 )}
                 {extra > 0 && (
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">
                       Rackets × {rackets}
+                      {days > 1 && ` × ${days} slots`}
                     </dt>
-                    <dd className="tabular-nums">{formatBdt(extra)}</dd>
+                    <dd className="tabular-nums">{formatBdt(extra * days)}</dd>
                   </div>
                 )}
                 {chosenGear.map((item) => (
                   <div key={item.id} className="flex justify-between gap-3">
                     <dt className="text-muted-foreground">{item.name}</dt>
-                    <dd className="tabular-nums">{formatBdt(item.price)}</dd>
+                    <dd className="tabular-nums">
+                      {formatBdt(item.price * days)}
+                    </dd>
                   </div>
                 ))}
                 {discount > 0 && (
@@ -469,12 +540,16 @@ export function SlotPicker({
         </div>
       </aside>
 
-      {slot && (
+      {days > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t bg-card px-4 py-3 lg:hidden">
           <p className="shrink-0 font-bold whitespace-nowrap tabular-nums">
             <RollingNumber value={formatBdt(due)} />
             <span className="block text-xs font-normal text-muted-foreground">
-              {moving ? "to pay" : formatTime(slot.start)}
+              {moving
+                ? "to pay"
+                : days > 1
+                  ? `${days} slots`
+                  : formatTime(first.start)}
             </span>
           </p>
           <div className="min-w-0 flex-1">{continueButton}</div>

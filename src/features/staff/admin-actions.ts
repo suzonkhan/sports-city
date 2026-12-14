@@ -8,6 +8,7 @@ import { bookingStore as store } from "@/data/booking-store";
 import * as admin from "@/features/staff/admin";
 import * as schema from "@/features/staff/admin-schemas";
 import { currentAdmin } from "@/features/staff/session";
+import { runReminders, setThreshold } from "@/features/stadium/service";
 
 async function run<T>(
   shape: z.ZodType<T>,
@@ -82,4 +83,18 @@ export async function setStaffActive(input: unknown) {
   return run(schema.staffActive, input, ({ staffId, active }, adminId) =>
     admin.setStaffActive(store, staffId, active, adminId),
   );
+}
+
+export async function setStadiumThreshold(input: unknown) {
+  return run(schema.stadiumThreshold, input, ({ reference, hours }) =>
+    setThreshold(store, reference, hours),
+  );
+}
+
+/** Demo stand-in for a scheduler: queues the reminder emails now owed. */
+export async function sendStadiumReminders(input: unknown) {
+  return run(schema.stadiumReminders, input, () => {
+    runReminders(store, new Date());
+    return { ok: true };
+  });
 }

@@ -2,6 +2,7 @@
 import { z } from "zod";
 
 import { bookableSports } from "@/data/units";
+import { MAX_HOLD_SLOTS } from "@/features/booking/hold-limits";
 import {
   MAX_FAMILIES,
   MAX_RACKETS,
@@ -41,6 +42,25 @@ export const slotSchema = z.object({
   unitId: z.string().max(40),
   date: z.iso.date(),
   start: z.int().min(0).max(1439),
+  rackets: z.int().min(0).max(MAX_RACKETS),
+  swimmers: swimmersSchema.optional(),
+  addOns: z.array(z.string().max(40)).max(10).optional(),
+  promo: z.string().max(20).optional(),
+  rescheduleOf: referenceSchema.optional(),
+});
+
+/** One or several days, each with its own slot, sharing the same extras. */
+export const holdSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        unitId: z.string().max(40),
+        date: z.iso.date(),
+        start: z.int().min(0).max(1439),
+      }),
+    )
+    .min(1)
+    .max(MAX_HOLD_SLOTS),
   rackets: z.int().min(0).max(MAX_RACKETS),
   swimmers: swimmersSchema.optional(),
   addOns: z.array(z.string().max(40)).max(10).optional(),

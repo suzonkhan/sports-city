@@ -243,7 +243,7 @@ export function shortUnitLabel(unit: VenueUnitSchedule): string {
     return `Pitch ${numMatch?.[1] ?? unit.name}`;
   }
   if (unit.sport === "cricket") {
-    if (unit.area === "field") return "Cricket Field";
+    if (unit.area === "field") return "Anvir Cricket Stadium";
     const prefix =
       unit.area === "indoor" ? "IN" : unit.area === "outdoor" ? "OUT" : "CON";
     return `${prefix} ${numMatch?.[1] ?? ""}`;

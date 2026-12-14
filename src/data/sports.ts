@@ -333,15 +333,15 @@ export const sportPages: SportPage[] = [
     image: "/media/cricket-field.jpg",
     imageAlt: "Wooden cricket stumps set on the pitch",
     summary:
-      "7 indoor nets, 10 outdoor nets, 3 concrete nets (1-hour slots) and 1 full-day cricket field.",
+      "7 indoor nets, 10 outdoor nets, 3 concrete nets (1-hour slots) and the Anvir Cricket Stadium (three sessions a day).",
     online: true,
     facilities: [
       { title: "Indoor nets", detail: "7 (bowling machine optional)" },
       { title: "Outdoor nets", detail: "10" },
       { title: "Concrete nets", detail: "3" },
-      { title: "Cricket field", detail: "1 (full day)" },
+      { title: "Anvir Cricket Stadium", detail: "1 (3 sessions a day)" },
     ],
-    slotTimes: `${hourly}; Cricket field full day (8:00 AM to 11:00 PM)`,
+    slotTimes: `${hourly}; Anvir Cricket Stadium: Morning 9:00 AM to 5:00 PM, Night 5:00 PM to 11:30 PM, Day-night 9:00 PM to 11:30 PM`,
     prices: [
       {
         title: "Cricket net hire",
@@ -357,9 +357,13 @@ export const sportPages: SportPage[] = [
         ],
       },
       {
-        title: "Cricket field hire",
+        title: "Anvir Cricket Stadium hire",
         rows: [
-          { label: "Cricket field", unit: "Full day", price: "cricketField" },
+          {
+            label: "Anvir Cricket Stadium",
+            unit: "Per session",
+            price: "stadiumSession",
+          },
         ],
       },
     ],

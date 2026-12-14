@@ -18,7 +18,9 @@ import {
   availability,
   bookingsFor,
   confirmHold,
+  confirmGroup,
   createHold,
+  createHolds,
   getHold,
 } from "@/features/booking/service";
 import {
@@ -453,7 +455,7 @@ describe("add-ons and promo codes", () => {
     });
   });
 
-  it("supports swimming and cricket bookings (including indoor bowling machine and full-day field)", () => {
+  it("supports swimming and cricket bookings (including indoor bowling machine; the stadium has its own sessions)", () => {
     expect(slotStarts("swimming")).toHaveLength(15);
     expect(slotStarts("cricket")).toHaveLength(15);
 
@@ -491,13 +493,141 @@ describe("add-ons and promo codes", () => {
     );
     expect(badOutdoor.ok).toBe(false);
 
-    const field = pay({
-      unitId: "cricket-field-1",
-      date: "2026-12-10",
-      start: 8 * 60,
-      rackets: 0,
-      addOns: [],
-    });
-    expect(field.booking.total).toBe(70000);
+    // The stadium is sold by the session, from 9:00 AM, not by the hour.
+    const stadium = (start: number) =>
+      createHold(
+        emptyStore(),
+        {
+          unitId: "cricket-field-1",
+          date: "2026-12-10",
+          start,
+          rackets: 0,
+          addOns: [],
+        },
+        "other",
+        now,
+      );
+    expect(stadium(9 * 60).ok).toBe(true);
+    expect(stadium(8 * 60).ok).toBe(false);
+  });
+});
+
+describe("several days in one checkout", () => {
+  const items = ["2026-12-10", "2026-12-12", "2026-12-14"].map((date) => ({
+    unitId: "futsal-main-1",
+    date,
+    start: 17 * 60,
+    rackets: 0,
+  }));
+
+  it("holds every slot or none, and refuses slots that overlap", () => {
+    const store = emptyStore();
+    const held = createHolds(store, items, "a", now);
+    expect(held.ok && held.holds).toHaveLength(3);
+    expect(store.holds.size).toBe(3);
+    const bad = createHolds(
+      store,
+      [...items.slice(0, 2), { ...items[0], start: 18 * 60 }],
+      "b",
+      now,
+    );
+    expect(bad.ok).toBe(false);
+    // Another visitor cannot take a day that is held.
+    const taken = createHolds(store, [items[1]], "b", now);
+    expect(taken.ok).toBe(false);
+    expect(store.holds.size).toBe(3);
+  });
+
+  it("refuses the whole order if one day is taken", () => {
+    const store = emptyStore();
+    expect(createHolds(store, [items[1]], "other", now).ok).toBe(true);
+    const result = createHolds(store, items, "a", now);
+    expect(result.ok).toBe(false);
+    expect(
+      [...store.holds.values()].every((h) => h.visitorId === "other"),
+    ).toBe(true);
+  });
+
+  it("pays every day together and returns the same bookings twice", () => {
+    const store = emptyStore();
+    store.customers.set("a", customer);
+    const held = createHolds(store, items, "a", now);
+    if (!held.ok) throw new Error(held.error);
+    const total = 3 * 5000;
+    expect(
+      confirmGroup(store, held.holds[0].id, "a", customer, now, total - 1).ok,
+    ).toBe(false);
+    expect(store.bookings.size).toBe(0);
+    const paid = confirmGroup(
+      store,
+      held.holds[0].id,
+      "a",
+      customer,
+      now,
+      total,
+    );
+    if (!paid.ok) throw new Error(paid.error);
+    expect(paid.bookings.map((b) => b.date)).toEqual(items.map((i) => i.date));
+    expect(new Set(paid.bookings.map((b) => b.groupId)).size).toBe(1);
+    expect(store.holds.size).toBe(0);
+    const again = confirmGroup(
+      store,
+      held.holds[0].id,
+      "a",
+      customer,
+      now,
+      total,
+    );
+    expect(again.ok && again.bookings).toHaveLength(3);
+    expect(store.bookings.size).toBe(3);
+  });
+
+  it("moves one day of a paid order on its own", () => {
+    const store = emptyStore();
+    store.customers.set("a", customer);
+    const held = createHolds(store, items, "a", now);
+    if (!held.ok) throw new Error(held.error);
+    const paid = confirmGroup(store, held.holds[0].id, "a", customer, now);
+    if (!paid.ok) throw new Error(paid.error);
+    const move = createHold(
+      store,
+      {
+        ...items[2],
+        start: 18 * 60 + 30,
+        rescheduleOf: paid.bookings[2].reference,
+      },
+      "a",
+      now,
+    );
+    expect(move.ok).toBe(true);
+  });
+});
+
+describe("several slots on one day", () => {
+  it("holds two courts at once and two hours in a row, not two overlapping on one court", () => {
+    const store = emptyStore();
+    const base = { date: "2026-12-10", rackets: 0 };
+    const ok = createHolds(
+      store,
+      [
+        { ...base, unitId: "badminton-1", start: 17 * 60 },
+        { ...base, unitId: "badminton-1", start: 18 * 60 },
+        { ...base, unitId: "badminton-2", start: 17 * 60 },
+      ],
+      "a",
+      now,
+    );
+    expect(ok.ok && ok.holds).toHaveLength(3);
+    // Basketball: the full court overlaps its halves.
+    const clashing = createHolds(
+      emptyStore(),
+      [
+        { ...base, unitId: "basketball-full", start: 17 * 60 },
+        { ...base, unitId: "basketball-half-a", start: 17 * 60 },
+      ],
+      "a",
+      now,
+    );
+    expect(clashing.ok).toBe(false);
   });
 });

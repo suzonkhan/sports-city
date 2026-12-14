@@ -3,6 +3,7 @@
  * dates and times are Asia/Dhaka.
  */
 import { addOns } from "@/data/add-ons";
+import { stadiumSlots } from "@/data/stadium";
 import type { Pricing, Swimmers } from "@/data/booking-store";
 import type { Rates } from "@/data/rates";
 import { bookableSports, type BookableSportId, type Unit } from "@/data/units";
@@ -22,7 +23,12 @@ export function slotMinutes(sport: BookableSportId) {
   return bookableSports.find((item) => item.id === sport)!.slotMinutes;
 }
 
-export function unitSlotMinutes(unit: Unit) {
+/** The stadium's sessions differ in length, so they are found by start. */
+export function unitSlotMinutes(unit: Unit, start?: number) {
+  if (unit.area === "field") {
+    const session = stadiumSlots.find((item) => item.start === start);
+    if (session) return session.end - session.start;
+  }
   return unit.slotMinutes ?? slotMinutes(unit.sport);
 }
 
@@ -37,6 +43,7 @@ export function slotStarts(sport: BookableSportId) {
 }
 
 export function unitSlotStarts(unit: Unit) {
+  if (unit.area === "field") return stadiumSlots.map((item) => item.start);
   const length = unitSlotMinutes(unit);
   const starts: number[] = [];
   for (let start = OPENS; start + length <= CLOSES; start += length) {

@@ -22,7 +22,8 @@ export type Rates = {
   cricketIndoor: number;
   cricketOutdoor: number;
   cricketConcrete: number;
-  cricketField: number;
+  /** One Anvir Cricket Stadium session (morning, night or day-night). */
+  stadiumSession: number;
   basketballFull: Banded;
   basketballHalf: Banded;
   /** Per racket, per padel slot. */
@@ -43,7 +44,7 @@ export const defaultRates: Rates = {
   cricketIndoor: 3500,
   cricketOutdoor: 3000,
   cricketConcrete: 2000,
-  cricketField: 70000,
+  stadiumSession: 120000,
   basketballFull: {
     weekday: { offPeak: 4000, peak: 5000 },
     weekend: { offPeak: 5000, peak: 6000 },

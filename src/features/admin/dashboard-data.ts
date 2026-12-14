@@ -263,7 +263,10 @@ export function buildDashboardSnapshot(
       label: "Cricket concrete (1 h)",
       price: store.venue.rates.cricketConcrete,
     },
-    { label: "Cricket field (day)", price: store.venue.rates.cricketField },
+    {
+      label: "Anvir Cricket Stadium (session)",
+      price: store.venue.rates.stadiumSession,
+    },
   ];
 
   return {
