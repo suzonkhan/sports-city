@@ -44,7 +44,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
           ))}
         </div>
         <div className="mt-10 flex flex-wrap items-center gap-4">
-          <BookButton sport="padel" />
+          <BookButton sport={post.sport ?? "padel"} />
           <Link
             href="/blog"
             className="rounded-sm font-semibold underline underline-offset-4"

@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
+  const posts = [...blogPosts].sort((a, b) => b.date.localeCompare(a.date));
   return (
     <>
       <PageHero
@@ -20,7 +21,7 @@ export default function BlogPage() {
       />
       <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-8">
         <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {blogPosts.map((post) => (
+          {posts.map((post) => (
             <li key={post.slug} className="reveal-up">
               <PostCard post={post} as="h2" />
             </li>
